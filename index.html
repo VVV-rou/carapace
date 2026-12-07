@@ -824,7 +824,6 @@ function renderRecup(){
   const today = isoDate(new Date());
   const date = state.recupDate || today;
   const j = recup.jours[date] || {};
-  const hier = addDays(date, -1);
   if (state.recupNote == null || state.recupDateShown !== date){ state.recupNote = j.note || null; state.recupDateShown = date; }
 
   const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Jour",
@@ -833,9 +832,16 @@ function renderRecup(){
   const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
   const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
   if (j.poids != null) pIn.value = fr(j.poids);
-  const jh = recup.jours[hier] || {};
-  const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas", "aria-label":"Pas de la veille" });
-  if (jh.pas != null) sIn.value = String(jh.pas);
+  const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas du jour", "aria-label":"Pas du jour" });
+  if (j.pas != null) sIn.value = String(j.pas);
+  const enregistrerPas = () => {
+    const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
+    if (!isFinite(pas)){ toast("Entre un nombre de pas"); return; }
+    recup.jours[date] = Object.assign({}, recup.jours[date], { pas });
+    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+    toast(pas.toLocaleString("fr-FR") + " pas enregistrés");
+    renderRecup();
+  };
 
   const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
     "aria-pressed": String(state.recupNote === n),
@@ -847,9 +853,6 @@ function renderRecup(){
     if (!state.recupNote){ toast("Choisis une note de 1 à 5"); return; }
     const poids = parseFloat(pIn.value.replace(",", "."));
     recup.jours[date] = Object.assign({}, recup.jours[date], { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : null });
-    const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
-    if (isFinite(pas)) recup.jours[hier] = Object.assign({}, recup.jours[hier], { pas });
-    else if (recup.jours[hier] && sIn.value.trim() === "") delete recup.jours[hier].pas;
     if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
     state.recupResult = date;
     renderRecup();
@@ -866,9 +869,7 @@ function renderRecup(){
       el("div", { class:"f-gap" }),
       el("div", { class:"f-field" }, el("label", {}, "Comment tu te sens au réveil ? (3 = normal)"), notes),
       el("div", { class:"f-gap" }),
-      el("div", { class:"f-row" },
-        el("div", { class:"f-field" }, el("label", {}, "Poids à jeun"), pIn),
-        el("div", { class:"f-field" }, el("label", {}, "Pas d'hier"), sIn)),
+      el("div", { class:"f-field" }, el("label", {}, "Poids à jeun"), pIn),
       el("button", { class:"btn primary", onclick: valider }, recup.jours[date] && recup.jours[date].coucher ? "Mettre à jour" : "Valider"))
   ];
 
@@ -885,6 +886,10 @@ function renderRecup(){
       el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " au lit sur les 14 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + "), soit " + fmtDur(b.cumul, true) + " au total")));
   }
 
+  const jourPas = date === today ? "Pas d'aujourd'hui" : "Pas du " + new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long" });
+  nodes.push(el("section", { class:"form" },
+    el("div", { class:"f-field" }, el("label", {}, jourPas + " (à remplir le soir)"), sIn),
+    el("button", { class:"btn", onclick: enregistrerPas }, j.pas != null ? "Mettre à jour les pas" : "Enregistrer les pas")));
   nodes.push(el("h2", { class:"sec" }, "Sommeil"), sleepChart());
   nodes.push(el("h2", { class:"sec" }, "Poids"), weightChart());
   nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
@@ -938,8 +943,8 @@ function sleepChart(){
 function stepsChart(){
   const all = Object.keys(recup.jours).filter(k => recup.jours[k].pas != null).sort();
   const box = el("section", { class:"chart" });
-  if (!all.length){ box.append(el("h3", {}, "Pas par jour"), el("p", { class:"empty" }, "Note chaque matin les pas de la veille (affichés sur ta montre) : ils apparaîtront ici.")); return box; }
-  const days = windowDays("pOff", addDays(isoDate(new Date()), -1));
+  if (!all.length){ box.append(el("h3", {}, "Pas par jour"), el("p", { class:"empty" }, "Note le soir les pas du jour (affichés sur ta montre) : ils apparaîtront ici.")); return box; }
+  const days = windowDays("pOff");
   box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, renderRecup));
   const vals = days.map(k => recup.jours[k] && recup.jours[k].pas != null ? recup.jours[k].pas : null);
   const has = vals.filter(v => v != null);
