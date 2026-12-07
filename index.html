@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ValProg</title>
-<meta name="description" content="Programme de musculation et journal de séances.">
+<meta name="description" content="Programme de musculation, journal de séances, sommeil et poids.">
 <meta name="theme-color" content="#0E0D0C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,6 +30,9 @@
   --accent-ink:#1A0F06;
   --done:#8CC4A2;
   --band:rgba(140,196,162,.14);
+  --ecc:#7FA7E8;      /* descente / retour */
+  --iso:#C9A6E8;      /* pause */
+  --con:#E9965A;      /* montée / tirage */
   --warn:#E07A62;
   --font-ui:"Familjen Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
   --font-num:"Fragment Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -43,7 +46,7 @@ body{
   -webkit-font-smoothing:antialiased;overscroll-behavior:none;
   -webkit-tap-highlight-color:transparent;
 }
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:none;padding:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
@@ -53,14 +56,27 @@ p{margin:0}
 
 /* -------- structure -------- */
 #app{max-width:560px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
-header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 82%,transparent);padding:14px 0 12px;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(14px + env(safe-area-inset-top,0px))}
+header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,transparent);padding:14px 0 12px;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .weekbar{display:flex;align-items:center;gap:10px}
 .weekbar .arrow{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
 .weekbar .arrow:disabled{opacity:.35}
 .weekbar .arrow svg{width:18px;height:18px}
-.weekinfo{flex:1;text-align:center;min-width:0}
-.weekinfo .w{font-size:19px;font-weight:600}
+.weekinfo{flex:1;text-align:center;min-width:0;border-radius:12px;padding:2px 0}
+.weekinfo .w{font-size:19px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.weekinfo .w svg{width:15px;height:15px;color:var(--ink-3);transition:transform .2s}
+.weekinfo[aria-expanded="true"] .w svg{transform:rotate(180deg)}
 .weekinfo .d{font-size:12.5px;color:var(--ink-2)}
+.picker{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.picker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wk{border-radius:10px;background:var(--bg);border:1px solid var(--line);padding:7px 2px 6px;text-align:center}
+.wk b{display:block;font-size:14px;font-weight:600}
+.wk .dots{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.wk .dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.wk .dots i.on{background:var(--done)}
+.wk[aria-pressed="true"]{border-color:var(--accent)}
+.wk[aria-pressed="true"] b{color:var(--accent)}
+.wk.now b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:4px;vertical-align:middle}
+.picker-legend{font-size:11.5px;color:var(--ink-3);margin-top:8px;text-align:center}
 .banner{font-size:12.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-top:10px;display:flex;gap:8px;align-items:center}
 .banner .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 
@@ -85,6 +101,10 @@ header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 
 .pill.main{background:rgba(233,150,90,.12);border-color:rgba(233,150,90,.35);color:var(--accent)}
 .pill.load{color:var(--ink)}
 .pill.nocount{border-style:dashed;color:var(--ink-3)}
+.tempo{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.tempo span{display:inline-flex;align-items:center;gap:5px}
+.tempo i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.k-E{background:var(--ecc)} .k-I{background:var(--iso)} .k-C{background:var(--con)}
 .cue{font-size:13px;color:var(--ink-2);margin-top:8px}
 .wknote{font-size:13px;color:var(--accent);margin-top:6px}
 .last{font-size:12.5px;color:var(--ink-3);margin-top:8px}
@@ -92,23 +112,37 @@ header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 
 .empty-ex{font-size:13.5px;color:var(--ink-3);margin-top:6px}
 
 .sets{margin-top:12px;display:grid;gap:6px}
-.set{display:grid;grid-template-columns:28px 1fr 1fr 44px;gap:6px;align-items:center}
+.set{display:grid;grid-template-columns:28px 1fr 1fr 48px;gap:6px;align-items:center}
 .set .n{font-size:12px;color:var(--ink-3);text-align:center}
 .field{position:relative}
-.field input{width:100%;height:42px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 34px 0 11px;font-family:var(--font-num);font-size:16px}
+.field input{width:100%;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 38px 0 11px;font-family:var(--font-num);font-size:16px}
 .field input::placeholder{color:var(--ink-3)}
 .field .u{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--ink-3);pointer-events:none}
-.check{width:44px;height:42px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);display:grid;place-items:center;color:var(--ink-3)}
-.check svg{width:18px;height:18px}
-.set.done .check{background:var(--done);border-color:var(--done);color:#0b1a12}
+.go{width:48px;height:44px;border-radius:10px;border:1px solid rgba(233,150,90,.45);background:rgba(233,150,90,.1);display:grid;place-items:center;color:var(--accent)}
+.go svg{width:18px;height:18px}
+.set.done .go{background:var(--done);border-color:var(--done);color:#0b1a12}
 .set.done input{border-color:rgba(140,196,162,.45)}
-.sets-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-.mini{font-size:12.5px;color:var(--ink-2);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
-textarea{width:100%;min-height:42px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:15px;line-height:1.4;margin-top:10px;display:block}
+textarea{width:100%;min-height:44px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:15px;line-height:1.4;margin-top:10px;display:block}
 textarea::placeholder{color:var(--ink-3)}
 .session-note{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:14px}
 .session-note h3{font-size:15px}
 .saved{font-size:12px;color:var(--ink-3);text-align:center;margin-top:14px;min-height:18px}
+
+/* -------- métronome -------- */
+#metro{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,13,12,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line-2);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#metro .in{max-width:560px;margin:0 auto}
+.m-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.m-ex{font-size:14px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-rep{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.m-rep b{font-size:22px;color:var(--ink);font-weight:600}
+.m-phase{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:10px;transition:color .1s}
+.m-phase.E{color:var(--ecc)} .m-phase.I{color:var(--iso)} .m-phase.C{color:var(--con)} .m-phase.cnt{color:var(--ink)}
+.m-beats{display:flex;gap:6px;margin-top:12px;min-height:12px}
+.m-beats i{flex:1;max-width:46px;height:10px;border-radius:4px;background:var(--line-2)}
+.m-beats i.on{background:currentColor}
+.m-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+.m-actions button{padding:14px;border-radius:12px;font-weight:600;border:1px solid var(--line-2);background:var(--surface-2)}
+.m-actions .finish{background:var(--done);border-color:var(--done);color:#0b1a12}
 
 /* -------- volume -------- */
 .vol-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:14px 2px 4px}
@@ -128,10 +162,35 @@ textarea::placeholder{color:var(--ink-3)}
 .track .fill{position:absolute;left:0;top:3px;bottom:3px;border-radius:3px;background:var(--accent)}
 .track .plan{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);border-radius:1px}
 .vsub{font-size:12px;color:var(--ink-3);margin-top:12px;line-height:1.5}
-.weeks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
-.weeks button{height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
-.weeks button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin:20px 2px 0}
+
+/* -------- récup -------- */
+.rc-head{padding:16px 2px 4px}
+.rc-head h1{font-size:24px}
+.rc-head p{font-size:13.5px;color:var(--ink-2);margin-top:4px}
+.form{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:14px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f-field label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:5px}
+.f-field input{width:100%;height:46px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 11px;font-family:var(--font-num);font-size:17px}
+.f-gap{height:12px}
+.notes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.notes button{border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:8px 2px 7px;text-align:center}
+.notes button b{display:block;font-size:18px;font-weight:600}
+.notes button span{display:block;font-size:10.5px;color:var(--ink-3);line-height:1.2;margin-top:2px}
+.notes button[aria-pressed="true"]{border-color:var(--accent);background:rgba(233,150,90,.12)}
+.notes button[aria-pressed="true"] b{color:var(--accent)}
+.result{border-radius:14px;margin-top:12px;padding:14px;border:1px solid var(--line-2);background:var(--surface-2)}
+.result .big{font-size:22px;font-weight:600;margin-top:2px}
+.result .sm{font-size:13px;color:var(--ink-2);margin-top:4px}
+.result.ok{border-color:rgba(140,196,162,.5)}
+.result.debt{border-color:rgba(224,122,98,.55)}
+.result.ok .big{color:var(--done)}
+.result.debt .big{color:var(--warn)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:12px 12px 8px}
+.chart h3{font-size:14.5px;font-weight:500}
+.chart .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.chart svg{display:block;width:100%;height:auto;margin-top:8px}
+.chart .empty{font-size:13px;color:var(--ink-3);padding:14px 0}
 
 /* -------- réglages -------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
@@ -141,66 +200,91 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .row .sub{font-size:12px;color:var(--ink-3)}
 .row input{width:110px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 10px;text-align:right;font-family:var(--font-num);font-size:16px}
 .row input[type="date"]{width:160px}
+.row input[type="range"]{width:140px;padding:0;border:none;background:none;accent-color:var(--accent)}
+.mini-seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:3px}
+.mini-seg button{font-size:13px;padding:7px 10px;border-radius:7px;color:var(--ink-2)}
+.mini-seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--accent)}
 .btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);font-weight:500;margin-top:10px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .help{font-size:12.5px;color:var(--ink-3);margin:10px 2px 0;line-height:1.5}
 
 /* -------- navigation -------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,13,12,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav.tabs button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink-3)}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
 
-.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line-2);padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line-2);padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="top">
+  <header class="top" id="top">
     <div class="weekbar">
       <button class="arrow" id="prev" aria-label="Semaine précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <div class="weekinfo"><div class="w" id="w-label">Semaine 1</div><div class="d" id="w-dates"></div></div>
+      <button class="weekinfo" id="weekinfo" aria-expanded="false" aria-controls="picker">
+        <div class="w"><span id="w-label">Semaine 1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+        <div class="d" id="w-dates"></div>
+      </button>
       <button class="arrow" id="next" aria-label="Semaine suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
+    <div class="picker" id="picker" hidden></div>
     <div class="banner" id="banner" hidden><span class="dot"></span><span id="banner-text"></span></div>
     <div class="seg" id="seg" role="group" aria-label="Séance"></div>
   </header>
 
   <main id="view-seance"></main>
   <main id="view-volume" hidden></main>
+  <main id="view-recup" hidden></main>
   <main id="view-reglages" hidden></main>
 </div>
+
+<section id="metro" hidden aria-live="polite">
+  <div class="in">
+    <div class="m-top"><span class="m-ex" id="m-ex"></span><span class="m-rep">Rep <b id="m-rep">–</b><span id="m-target"></span></span></div>
+    <div class="m-phase cnt" id="m-phase">Prêt</div>
+    <div class="m-beats" id="m-beats"></div>
+    <div class="m-actions">
+      <button id="m-cancel">Annuler</button>
+      <button class="finish" id="m-finish">Série terminée</button>
+    </div>
+  </div>
+</section>
 
 <nav class="tabs" aria-label="Navigation">
   <div class="in">
     <button data-tab="seance" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séance</button>
     <button data-tab="volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Volume</button>
+    <button data-tab="recup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Récup</button>
     <button data-tab="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </div>
 </nav>
 
 <script>
 "use strict";
-/* ValProg — programme + journal de séances.
-   Le programme vient de programme.json (dépôt). Le journal (charges, reps, notes)
-   et les réglages restent sur l'appareil (localStorage), avec export/import. */
+/* ValProg — programme + journal de séances + récupération.
+   Le programme vient de programme.json (dépôt). Le journal, la récup et les réglages
+   restent sur l'appareil (localStorage), avec export/import. */
 
 const VERSION = "__VERSION__";
 const K_JOURNAL = "carapace.journal";
 const K_REGLAGES = "carapace.reglages";
 const K_PROG = "carapace.programme";
+const K_RECUP = "carapace.recup";
 
 const store = {
   get(k, fb){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
 };
 
-let P = null;                       // programme
+let P = null;
 let journal = store.get(K_JOURNAL, { seances:{} });
 if (!journal || typeof journal !== "object" || !journal.seances) journal = { seances:{} };
 let reglages = store.get(K_REGLAGES, {});
-const state = { week:1, sid:"A", tab:"seance" };
+let recup = store.get(K_RECUP, { jours:{} });
+if (!recup || !recup.jours) recup = { jours:{} };
+const state = { week:1, sid:"A", tab:"seance", picker:false, recupDate:null, recupNote:null, recupResult:null };
 
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -209,19 +293,31 @@ const el = (tag, attrs = {}, ...kids) => {
     if (v == null || v === false) continue;
     if (k === "class") n.className = v;
     else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
-    else if (k === "text") n.textContent = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
   for (const c of kids.flat()){ if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(c)); }
   return n;
 };
+const svgEl = (tag, attrs = {}) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 const fr = n => String(n).replace(".", ",");
+const pad = n => String(n).padStart(2, "0");
+const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 
 /* ---------- réglages ---------- */
 function maxis(){ return Object.assign({}, P.maxis, reglages.maxis || {}); }
 function debut(){ return reglages.debut || P.debut; }
+function baseLitMin(){
+  const s = reglages.baseLit || (P.recup && P.recup.baseLit) || "08:30";
+  const [h, m] = s.split(":").map(Number);
+  return h * 60 + (m || 0);
+}
 function mondayOf(week){
   const d = new Date(debut() + "T12:00:00");
   d.setDate(d.getDate() + (week - 1) * 7);
@@ -230,12 +326,14 @@ function mondayOf(week){
 const fmtDay = d => d.toLocaleDateString("fr-FR", { day:"numeric", month:"short" });
 function currentWeek(){
   const start = new Date(debut() + "T00:00:00");
-  const diff = Math.floor((Date.now() - start.getTime()) / 864e5);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - start) / 864e5);
   if (diff < 0) return { week:1, before:true };
   return { week: Math.min(P.semaines, Math.floor(diff / 7) + 1), before:false, after: diff >= P.semaines * 7 };
 }
+/* lundi/mardi → A, mercredi/jeudi → B, vendredi à dimanche → C */
 function defaultSession(){
-  const d = new Date().getDay(); // 0 dim
+  const d = new Date().getDay();
   if (d === 1 || d === 2) return "A";
   if (d === 3 || d === 4) return "B";
   return "C";
@@ -249,11 +347,9 @@ function charge(base, pct){
     const lest = Math.round((total - Number(m.poidsCorps)) * 2) / 2;
     return { kg: lest, label: lest > 0 ? "+" + fr(lest) + " kg" : "poids du corps" };
   }
-  const max = Number(m[base]);
-  const kg = Math.round(max * pct / 100);
+  const kg = Math.round(Number(m[base]) * pct / 100);
   return { kg, label: kg + " kg" };
 }
-/* renvoie {s, r, effort, pct, kg, label, compte, note} ou null (pas d'exercice cette semaine) */
 function prescription(item, week){
   if (item.presc){
     const pr = P.prescriptions[item.presc];
@@ -283,6 +379,11 @@ function exLog(week, sid, exId, create){
   if (!e.ex[exId] && create) e.ex[exId] = { sets:[], note:"" };
   return e.ex[exId];
 }
+function setAt(week, sid, exId, i){
+  const L = exLog(week, sid, exId, true);
+  while (L.sets.length <= i) L.sets.push({ kg:"", reps:"", done:false });
+  return L.sets[i];
+}
 let saveTimer = null;
 function save(){
   clearTimeout(saveTimer);
@@ -300,7 +401,6 @@ function sessionStarted(week, sid){
   if (!e) return false;
   return Object.values(e.ex).some(x => x.sets.some(s => s.done));
 }
-/* dernière fois qu'un exercice a été fait, avant (week, sid) */
 function lastTime(exId, week, sid){
   const order = ["A", "B", "C"];
   const rank = (w, s) => w * 10 + order.indexOf(s);
@@ -318,14 +418,19 @@ function lastTime(exId, week, sid){
   return best;
 }
 
-/* ---------- rendu : séance ---------- */
+/* ---------- en-tête ---------- */
 function renderHeader(){
   const w = state.week;
+  const top = $("#top");
+  top.hidden = state.tab === "recup" || state.tab === "reglages";
   $("#w-label").textContent = "Semaine " + w + (w === P.semaines ? " · allégée" : "");
   const mon = mondayOf(w), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   $("#w-dates").textContent = fmtDay(mon) + " – " + fmtDay(sun);
   $("#prev").disabled = w <= 1;
   $("#next").disabled = w >= P.semaines;
+  $("#weekinfo").setAttribute("aria-expanded", String(state.picker));
+  renderPicker();
+
   const cw = currentWeek();
   const b = $("#banner");
   if (cw.before){
@@ -343,24 +448,41 @@ function renderHeader(){
     onclick: () => { state.sid = s.id; render(); window.scrollTo(0, 0); }
   }, el("b", {}, s.id + " · " + s.titre, sessionStarted(w, s.id) ? el("span", { class:"tick", "aria-label":"commencée" }) : null), el("span", {}, s.jour))));
 }
+function renderPicker(){
+  const pk = $("#picker");
+  pk.hidden = !state.picker;
+  if (!state.picker) return;
+  const cw = currentWeek();
+  const grid = el("div", { class:"picker-grid" }, ...Array.from({ length:P.semaines }, (_, i) => {
+    const wk = i + 1;
+    const dots = el("span", { class:"dots" }, ...P.seances.map(s => el("i", { class: sessionStarted(wk, s.id) ? "on" : null })));
+    return el("button", {
+      class: "wk" + (!cw.before && wk === cw.week ? " now" : ""),
+      "aria-pressed": String(wk === state.week),
+      "aria-label": "Semaine " + wk,
+      onclick: () => { state.week = wk; state.picker = false; render(); window.scrollTo(0, 0); }
+    }, el("b", { class:"num" }, "S" + wk), dots);
+  }));
+  pk.replaceChildren(grid, el("p", { class:"picker-legend" }, "Points verts : séances A, B, C commencées · point orange : semaine en cours"));
+}
+
+/* ---------- séance ---------- */
+function tempoOf(exId){ return P.exercices[exId].tempo || [["E", 2, "Descente"], ["C", 2, "Montée"]]; }
 
 function renderSeance(){
   const root = $("#view-seance");
   const S = P.seances.find(s => s.id === state.sid);
   const w = state.week;
   const nodes = [];
-  let num = 0;
-  S.blocs.forEach(bloc => {
-    num++;
+  S.blocs.forEach((bloc, bi) => {
     const kind = bloc.exercices.length === 3 ? "Tri-set" : bloc.exercices.length === 2 ? "Superset" : "Exercice";
-    const head = el("div", { class:"bloc-head" }, el("span", {}, num + " · " + kind));
+    const head = el("div", { class:"bloc-head" }, el("span", {}, (bi + 1) + " · " + kind));
     const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos);
     head.append(rest);
     const card = el("section", { class:"bloc" }, head);
     bloc.exercices.forEach(item => card.append(renderExercise(item, w, S.id)));
     nodes.push(card);
   });
-
   const e = entry(w, S.id, false);
   const ta = el("textarea", { placeholder:"Sensations, sommeil, douleurs, ce qu'il faudra changer…", rows:"3",
     oninput: ev => { entry(w, S.id, true).note = ev.target.value; save(); } });
@@ -374,17 +496,17 @@ function renderExercise(item, w, sid){
   const def = P.exercices[item.ex];
   const pr = prescription(item, w);
   const box = el("div", { class:"ex" }, el("h3", {}, def.nom));
-  if (!pr){
-    box.append(el("p", { class:"empty-ex" }, "Pas de série cette semaine."));
-    return box;
-  }
+  if (!pr){ box.append(el("p", { class:"empty-ex" }, "Pas de série cette semaine.")); return box; }
   const pills = el("div", { class:"presc" });
-  const scheme = pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "");
-  pills.append(el("span", { class:"pill main num" }, scheme));
+  pills.append(el("span", { class:"pill main num" }, pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "")));
   if (pr.label) pills.append(el("span", { class:"pill load num" }, pr.label));
   if (pr.effort) pills.append(el("span", { class:"pill" }, pr.effort));
   if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
   box.append(pills);
+  if (metroMode() === "phases"){
+    box.append(el("div", { class:"tempo", "aria-label":"Tempo" }, ...tempoOf(item.ex).map(([k, n, lab]) =>
+      el("span", {}, el("i", { class:"k-" + k }), lab + " " + n))));
+  }
   if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
   const cue = item.consigne || def.consigne;
   if (cue) box.append(el("p", { class:"cue" }, cue));
@@ -397,19 +519,10 @@ function renderExercise(item, w, sid){
   }
 
   const log = exLog(w, sid, item.ex, false);
-  const n = Math.max(pr.s, log ? log.sets.length : 0);
   const sets = el("div", { class:"sets" });
   const repsFixed = /^\d+$/.test(pr.r) ? pr.r : "";
-  for (let i = 0; i < n; i++) sets.append(renderSet(item.ex, w, sid, i, pr, repsFixed));
+  for (let i = 0; i < pr.s; i++) sets.append(renderSet(item.ex, def.nom, w, sid, i, pr, repsFixed));
   box.append(sets);
-
-  const add = el("button", { class:"mini", onclick: () => {
-    const L = exLog(w, sid, item.ex, true);
-    while (L.sets.length < n) L.sets.push({ kg:"", reps:"", done:false });
-    L.sets.push({ kg:"", reps:"", done:false });
-    save(); renderSeance();
-  } }, "+ série");
-  box.append(el("div", { class:"sets-actions" }, add));
 
   const ta = el("textarea", { placeholder:"Note sur l'exercice", rows:"1",
     oninput: ev => { exLog(w, sid, item.ex, true).note = ev.target.value; save(); } });
@@ -418,46 +531,158 @@ function renderExercise(item, w, sid){
   return box;
 }
 
-function renderSet(exId, w, sid, i, pr, repsFixed){
+function renderSet(exId, nom, w, sid, i, pr, repsFixed){
   const log = exLog(w, sid, exId, false);
   const s = log && log.sets[i] ? log.sets[i] : { kg:"", reps:"", done:false };
   const kgPh = pr.kg != null ? String(pr.kg) : "";
   const row = el("div", { class:"set" + (s.done ? " done" : "") });
-  const upd = (field, v) => {
-    const L = exLog(w, sid, exId, true);
-    while (L.sets.length <= i) L.sets.push({ kg:"", reps:"", done:false });
-    L.sets[i][field] = v;
-    save();
-  };
-  const kg = el("input", { type:"text", inputmode:"decimal", placeholder: kgPh, "aria-label":"Charge série " + (i + 1),
-    oninput: ev => upd("kg", ev.target.value.replace(",", ".")) });
+  const kg = el("input", { type:"text", inputmode:"decimal", placeholder:kgPh, "aria-label":"Charge série " + (i + 1),
+    oninput: ev => { setAt(w, sid, exId, i).kg = ev.target.value.replace(",", "."); save(); } });
   kg.value = s.kg != null && s.kg !== "" ? fr(s.kg) : "";
   const reps = el("input", { type:"text", inputmode:"numeric", placeholder: repsFixed || pr.r, "aria-label":"Répétitions série " + (i + 1),
-    oninput: ev => upd("reps", ev.target.value) });
+    oninput: ev => { setAt(w, sid, exId, i).reps = ev.target.value; save(); } });
   reps.value = s.reps || "";
-  const chk = el("button", { class:"check", "aria-label":"Série " + (i + 1) + " faite", "aria-pressed": String(!!s.done),
-    onclick: () => {
-      const L = exLog(w, sid, exId, true);
-      while (L.sets.length <= i) L.sets.push({ kg:"", reps:"", done:false });
-      const cur = L.sets[i];
-      cur.done = !cur.done;
-      if (cur.done){
-        if (cur.kg === "" && kgPh !== ""){ cur.kg = kgPh; kg.value = fr(kgPh); }
-        if (cur.reps === "" && repsFixed){ cur.reps = repsFixed; reps.value = repsFixed; }
-      }
-      row.classList.toggle("done", cur.done);
-      chk.setAttribute("aria-pressed", String(cur.done));
-      save(); renderHeader();
-    } });
-  chk.innerHTML = ICON_CHECK;
-  const unit = el("span", { class:"u" }, pr.base === "dips" ? "lest" : "kg");
+  const markDone = done => {
+    const cur = setAt(w, sid, exId, i);
+    cur.done = done;
+    if (done){
+      if (cur.kg === "" && kgPh !== ""){ cur.kg = kgPh; kg.value = fr(kgPh); }
+      if (cur.reps === "" && repsFixed){ cur.reps = repsFixed; reps.value = repsFixed; }
+    }
+    row.classList.toggle("done", done);
+    paintGo();
+    save(); renderHeader();
+  };
+  const go = el("button", { class:"go" });
+  const paintGo = () => {
+    const done = row.classList.contains("done");
+    go.innerHTML = done ? ICON_CHECK : ICON_PLAY;
+    go.setAttribute("aria-label", done ? "Série " + (i + 1) + " faite — toucher pour annuler" : "Démarrer la série " + (i + 1));
+  };
+  go.addEventListener("click", () => {
+    if (row.classList.contains("done")){ markDone(false); return; }
+    startMetro({
+      title: nom + " · série " + (i + 1),
+      tempo: tempoOf(exId),
+      target: reps.value || repsFixed || pr.r,
+      onFinish: () => markDone(true)
+    });
+  });
+  paintGo();
   row.append(
     el("span", { class:"n num" }, String(i + 1)),
-    el("div", { class:"field" }, kg, unit),
+    el("div", { class:"field" }, kg, el("span", { class:"u" }, pr.base === "dips" ? "lest" : "kg")),
     el("div", { class:"field" }, reps, el("span", { class:"u" }, "reps")),
-    chk);
+    go);
   return row;
 }
+
+/* ---------- métronome ----------
+   60 BPM : un bip par seconde. En mode « phases », chaque répétition enchaîne les phases
+   du tempo de l'exercice (descente / pause / montée…), chacune avec son son.
+   La montée a une fenêtre de 2 temps : si elle est explosive, on attend en haut le son suivant.
+   En mode « simple » : 2 temps grave, 2 temps aigu, en boucle. */
+const SOUNDS = { E:[330, 0], I:[523, 0], C:[880, 0], cnt:[660, 0], A:[392, 0], B:[784, 0] };
+let audio = null, metro = null, wakeLock = null;
+function metroMode(){ return reglages.metroMode || "phases"; }
+function metroVol(){ return reglages.metroVol != null ? reglages.metroVol : 0.8; }
+function ensureAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+  if (!audio){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio = new AC();
+  }
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+function beep(t, kind, accent){
+  const freq = SOUNDS[kind][0];
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = kind === "cnt" ? "square" : "triangle";
+  o.frequency.setValueAtTime(freq, t);
+  const v = metroVol() * (accent ? 0.9 : 0.45) * (kind === "cnt" ? 0.5 : 1);
+  const dur = accent ? 0.12 : 0.06;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(Math.max(0.0002, v), t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function cycleOf(tempo){
+  if (metroMode() === "simple"){
+    return [{ kind:"A", label:"Temps 1-2", i:0, n:2 }, { kind:"A", label:"Temps 1-2", i:1, n:2 },
+            { kind:"B", label:"Temps 3-4", i:0, n:2 }, { kind:"B", label:"Temps 3-4", i:1, n:2 }];
+  }
+  const out = [];
+  for (const [k, n, lab] of tempo) for (let i = 0; i < n; i++) out.push({ kind:k, label:lab, i, n });
+  return out;
+}
+function startMetro(opts){
+  const ctx = ensureAudio();
+  if (!ctx){ toast("Son indisponible sur cet appareil"); opts.onFinish(); return; }
+  stopMetro(false);
+  const cycle = cycleOf(opts.tempo);
+  const COUNT = 3;
+  metro = { opts, cycle, k:0, next: ctx.currentTime + 0.15, queue:[], timer:null, raf:null };
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; }).catch(() => {}); } catch(e){}
+  $("#m-ex").textContent = opts.title;
+  $("#m-target").textContent = opts.target ? " / " + opts.target : "";
+  $("#m-rep").textContent = "–";
+  setPhase("Prêt", "cnt", 0, COUNT);
+  $("#metro").hidden = false;
+  const step = 1; // 60 BPM
+  const schedule = () => {
+    while (metro && metro.next < ctx.currentTime + 0.15){
+      const k = metro.k;
+      let ev;
+      if (k < COUNT) ev = { t:metro.next, kind:"cnt", label: String(COUNT - k), i:k, n:COUNT, rep:0, accent: k === COUNT - 1 };
+      else {
+        const j = k - COUNT;
+        const b = metro.cycle[j % metro.cycle.length];
+        ev = { t:metro.next, kind:b.kind, label:b.label, i:b.i, n:b.n, rep: Math.floor(j / metro.cycle.length) + 1, accent: b.i === 0 };
+      }
+      beep(ev.t, ev.kind, ev.accent);
+      metro.queue.push(ev);
+      metro.k++; metro.next += step;
+    }
+  };
+  const draw = () => {
+    if (!metro) return;
+    while (metro.queue.length && metro.queue[0].t <= ctx.currentTime + 0.01){
+      const ev = metro.queue.shift();
+      if (ev.kind === "cnt") setPhase(ev.label, "cnt", ev.i, ev.n);
+      else {
+        const cls = metroMode() === "simple" ? (ev.kind === "A" ? "E" : "C") : ev.kind;
+        setPhase(ev.label, cls, ev.i, ev.n);
+        $("#m-rep").textContent = ev.rep;
+      }
+    }
+    metro.raf = requestAnimationFrame(draw);
+  };
+  schedule();
+  metro.timer = setInterval(schedule, 25);
+  metro.raf = requestAnimationFrame(draw);
+}
+function setPhase(label, cls, i, n){
+  const ph = $("#m-phase");
+  ph.textContent = label;
+  ph.className = "m-phase " + cls;
+  const beats = $("#m-beats");
+  beats.style.color = cls === "cnt" ? "var(--ink)" : cls === "E" ? "var(--ecc)" : cls === "I" ? "var(--iso)" : "var(--con)";
+  beats.replaceChildren(...Array.from({ length:n }, (_, j) => el("i", { class: j <= i ? "on" : null })));
+}
+function stopMetro(finish){
+  if (!metro) return;
+  const m = metro;
+  clearInterval(m.timer); cancelAnimationFrame(m.raf);
+  metro = null;
+  $("#metro").hidden = true;
+  try { if (wakeLock){ wakeLock.release(); wakeLock = null; } } catch(e){}
+  if (finish) m.opts.onFinish();
+}
+$("#m-finish").addEventListener("click", () => stopMetro(true));
+$("#m-cancel").addEventListener("click", () => stopMetro(false));
 
 /* ---------- volume ---------- */
 function volume(week){
@@ -469,7 +694,7 @@ function volume(week){
       const def = P.exercices[item.ex];
       const pr = prescription(item, week);
       if (!pr || !pr.compte) continue;
-      const nDone = e && e.ex[item.ex] ? e.ex[item.ex].sets.filter(s => s.done).length : 0;
+      const nDone = e && e.ex[item.ex] ? e.ex[item.ex].sets.slice(0, pr.s).filter(s => s.done).length : 0;
       for (const [m, c] of Object.entries(def.muscles)){
         if (!(m in plan)) continue;
         plan[m] += pr.s * c;
@@ -480,7 +705,6 @@ function volume(week){
   return { plan, done };
 }
 const r1 = x => Math.round(x * 10) / 10;
-
 function renderVolume(){
   const root = $("#view-volume");
   const w = state.week;
@@ -499,30 +723,198 @@ function renderVolume(){
         el("span", { class:"vnums num" }, el("b", {}, fr(r1(done[m.id]))), " / " + fr(r1(plan[m.id])) + " · cible " + lo + "-" + hi)),
       track);
   });
-  const weeks = el("div", { class:"weeks" }, ...Array.from({ length:P.semaines }, (_, i) => el("button", {
-    "aria-pressed": String(i + 1 === w), onclick: () => { state.week = i + 1; render(); }
-  }, "S" + (i + 1))));
   root.replaceChildren(
     el("div", { class:"vol-legend" },
       el("span", {}, el("i", { class:"lg-done" }), "Faites"),
       el("span", {}, el("i", { class:"lg-plan" }), "Prévues"),
       el("span", {}, el("i", { class:"lg-band" }), "Cible")),
     el("section", { class:"vol" }, ...rows),
-    el("p", { class:"vsub" }, "Séries effectives : muscle principal = 1, secondaire = 0,5. Une série compte quand tu coches ✓. Les séries qui ne comptent pas (dips en 6 × 2 à 80 %, séries à 75 % ou moins) sont exclues, comme le front squat et le soulevé de terre."),
-    el("h2", { class:"sec" }, "Semaine"),
-    weeks
+    el("p", { class:"vsub" }, "Séries effectives : muscle principal = 1, secondaire = 0,5. Une série compte quand tu la termines (✓). Les séries qui ne comptent pas (dips en 6 × 2 à 80 %, séries à 75 % ou moins) sont exclues, comme le front squat et le soulevé de terre. Touche « Semaine » en haut pour changer de semaine.")
   );
+}
+
+/* ---------- récup : sommeil et poids ---------- */
+const NOTES = [[1, "Épuisé"], [2, "Fatigué"], [3, "Normal"], [4, "En forme"], [5, "Plein d'énergie"]];
+const toMin = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };
+function minutesAuLit(coucher, lever){
+  let d = toMin(lever) - toMin(coucher);
+  if (d <= 0) d += 24 * 60;
+  return d;
+}
+function fmtDur(min, signed){
+  const sign = min < 0 ? "−" : (signed ? "+" : "");
+  const a = Math.abs(Math.round(min));
+  const h = Math.floor(a / 60), m = a % 60;
+  return sign + (h ? h + " h " + pad(m) : m + " min");
+}
+function daysBack(endIso, n){
+  const out = [];
+  const d = new Date(endIso + "T12:00:00");
+  for (let i = n - 1; i >= 0; i--){ const x = new Date(d); x.setDate(d.getDate() - i); out.push(isoDate(x)); }
+  return out;
+}
+function bilan(endIso){
+  const base = baseLitMin();
+  let sum = 0, nuits = 0;
+  for (const k of daysBack(endIso, 7)){
+    const j = recup.jours[k];
+    if (j && j.coucher && j.lever){ sum += minutesAuLit(j.coucher, j.lever) - base; nuits++; }
+  }
+  return { sum, nuits };
+}
+function lastValue(field){
+  const keys = Object.keys(recup.jours).sort();
+  for (let i = keys.length - 1; i >= 0; i--){ const v = recup.jours[keys[i]][field]; if (v != null && v !== "") return v; }
+  return null;
+}
+function renderRecup(){
+  const root = $("#view-recup");
+  const today = isoDate(new Date());
+  const date = state.recupDate || today;
+  const j = recup.jours[date] || {};
+  if (state.recupNote == null || state.recupDateShown !== date){ state.recupNote = j.note || null; state.recupDateShown = date; }
+
+  const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Jour",
+    onchange: ev => { if (ev.target.value){ state.recupDate = ev.target.value; state.recupResult = null; renderRecup(); } } });
+  const cIn = el("input", { type:"time", value: j.coucher || lastValue("coucher") || "23:00", "aria-label":"Heure de coucher" });
+  const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
+  const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
+  if (j.poids != null) pIn.value = fr(j.poids);
+
+  const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
+    "aria-pressed": String(state.recupNote === n),
+    onclick: () => { state.recupNote = n; notes.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === n))); }
+  }, el("b", {}, String(n)), el("span", {}, lab))));
+
+  const valider = () => {
+    if (!cIn.value || !lIn.value){ toast("Renseigne l'heure de coucher et de lever"); return; }
+    if (!state.recupNote){ toast("Choisis une note de 1 à 5"); return; }
+    const poids = parseFloat(pIn.value.replace(",", "."));
+    recup.jours[date] = { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : (j.poids != null ? j.poids : null) };
+    if (!isFinite(poids) && pIn.value.trim() === "") recup.jours[date].poids = null;
+    const ok = store.set(K_RECUP, recup);
+    if (!ok){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+    state.recupResult = date;
+    renderRecup();
+  };
+
+  const nodes = [
+    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil et poids du matin. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
+    el("section", { class:"form" },
+      el("div", { class:"f-field" }, el("label", {}, "Nuit se terminant le"), dIn),
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-row" },
+        el("div", { class:"f-field" }, el("label", {}, "Couché à"), cIn),
+        el("div", { class:"f-field" }, el("label", {}, "Levé à"), lIn)),
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-field" }, el("label", {}, "Comment tu te sens au réveil ? (3 = normal)"), notes),
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-field" }, el("label", {}, "Poids à jeun (facultatif)"), pIn),
+      el("button", { class:"btn primary", onclick: valider }, recup.jours[date] ? "Mettre à jour" : "Valider"))
+  ];
+
+  if (state.recupResult === date && recup.jours[date]){
+    const r = recup.jours[date];
+    const lit = minutesAuLit(r.coucher, r.lever);
+    const b = bilan(date);
+    const tol = 15;
+    const cls = b.sum < -tol ? "debt" : "ok";
+    const big = b.sum < -tol ? "Dette : " + fmtDur(-b.sum) : b.sum > tol ? "En avance : " + fmtDur(b.sum) : "À l'équilibre";
+    nodes.push(el("section", { class:"result " + cls, role:"status" },
+      el("div", { class:"sm" }, "Validé · " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + " par rapport à la base)"),
+      el("div", { class:"big" }, big),
+      el("div", { class:"sm" }, "Sur les 7 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + " renseignée" + (b.nuits > 1 ? "s" : "") + ")")));
+  }
+
+  nodes.push(el("h2", { class:"sec" }, "Sommeil · 14 derniers jours"), sleepChart(date));
+  nodes.push(el("h2", { class:"sec" }, "Poids"), weightChart());
+  root.replaceChildren(...nodes);
+}
+
+function sleepChart(endIso){
+  const days = daysBack(endIso, 14);
+  const base = baseLitMin();
+  const vals = days.map(k => { const j = recup.jours[k]; return j && j.coucher && j.lever ? { k, m: minutesAuLit(j.coucher, j.lever), n: j.note } : { k, m:null }; });
+  const has = vals.filter(v => v.m != null);
+  const box = el("section", { class:"chart" });
+  const b = bilan(endIso);
+  box.append(el("h3", {}, "Temps au lit par nuit"),
+    el("p", { class:"sub" }, has.length ? "Bilan 7 jours : " + (b.sum < -15 ? "dette de " + fmtDur(-b.sum) : b.sum > 15 ? "avance de " + fmtDur(b.sum) : "à l'équilibre") : "Pas encore de nuit renseignée."));
+  if (!has.length) return box;
+  const W = 340, H = 170, L = 26, R = 6, T = 14, B = 22;
+  const maxM = Math.max(10 * 60, ...has.map(v => v.m));
+  const minM = Math.min(5 * 60, ...has.map(v => v.m));
+  const y = m => T + (H - T - B) * (1 - (m - minM) / (maxM - minM));
+  const bw = (W - L - R) / days.length;
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Temps au lit sur 14 nuits, ligne de base " + fmtDur(base) });
+  for (let h = Math.ceil(minM / 60); h <= Math.floor(maxM / 60); h++){
+    if (h % 2) continue;
+    svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(h * 60), y2:y(h * 60), stroke:"#2C2824", "stroke-width":1 }));
+    const t = svgEl("text", { x:L - 5, y:y(h * 60) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = h + "h"; svg.append(t);
+  }
+  vals.forEach((v, i) => {
+    const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+    if (v.m != null){
+      const top = y(v.m), bot = y(minM);
+      svg.append(svgEl("rect", { x, y:top, width:w, height:Math.max(1, bot - top), rx:2, fill: v.m >= base ? "#8CC4A2" : "#E9965A" }));
+      if (v.n){ const t = svgEl("text", { x:x + w / 2, y:top - 3, "text-anchor":"middle", fill:"#ADA49A", "font-size":9, "font-family":"Fragment Mono, monospace" }); t.textContent = v.n; svg.append(t); }
+    }
+    if (i % 2 === 1 || i === days.length - 1){
+      const d = new Date(v.k + "T12:00:00");
+      const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = d.getDate(); svg.append(t);
+    }
+  });
+  svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(base), y2:y(base), stroke:"#F3EEE8", "stroke-width":1.2, "stroke-dasharray":"4 3" }));
+  const bl = svgEl("text", { x:W - R, y:y(base) - 4, "text-anchor":"end", fill:"#F3EEE8", "font-size":9.5 }); bl.textContent = "base " + fmtDur(base); svg.append(bl);
+  box.append(svg, el("p", { class:"sub" }, "Vert : base atteinte · orange : en dessous · chiffre : note au réveil"));
+  return box;
+}
+
+function weightChart(){
+  const keys = Object.keys(recup.jours).filter(k => recup.jours[k].poids != null).sort();
+  const box = el("section", { class:"chart" });
+  if (!keys.length){ box.append(el("h3", {}, "Poids du matin"), el("p", { class:"empty" }, "Renseigne ton poids le matin : la courbe et la moyenne apparaîtront ici.")); return box; }
+  const pts = keys.slice(-90).map(k => ({ k, t: new Date(k + "T12:00:00").getTime(), v: recup.jours[k].poids }));
+  // moyenne mobile sur 7 jours calendaires
+  const avg = pts.map(p => { const win = pts.filter(q => q.t <= p.t && q.t > p.t - 7 * 864e5); return { t:p.t, v: win.reduce((s, q) => s + q.v, 0) / win.length }; });
+  const last = avg[avg.length - 1].v;
+  const prev = avg.find(a => a.t >= pts[pts.length - 1].t - 7 * 864e5 - 1);
+  const delta = prev ? last - prev.v : 0;
+  box.append(el("h3", {}, "Poids du matin · moyenne 7 jours " + fr(r1(last)) + " kg"),
+    el("p", { class:"sub" }, pts.length > 1 ? (delta >= 0 ? "+" : "−") + fr(Math.abs(r1(delta))) + " kg sur 7 jours · objectif +0,25 à +0,4 kg/semaine" : "Une pesée enregistrée."));
+  const W = 340, H = 170, L = 34, R = 8, T = 12, B = 22;
+  const vs = pts.map(p => p.v);
+  let lo = Math.min(...vs), hi = Math.max(...vs);
+  if (hi - lo < 2){ const c = (hi + lo) / 2; lo = c - 1; hi = c + 1; }
+  lo -= 0.3; hi += 0.3;
+  const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 864e5);
+  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0);
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Poids du matin et moyenne sur 7 jours" });
+  const step = hi - lo > 6 ? 2 : 1;
+  for (let v = Math.ceil(lo); v <= Math.floor(hi); v += step){
+    svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
+    const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = v; svg.append(t);
+  }
+  pts.forEach(p => svg.append(svgEl("circle", { cx:x(p.t), cy:y(p.v), r:2.6, fill:"#ADA49A", opacity:.7 })));
+  if (avg.length > 1) svg.append(svgEl("polyline", { points: avg.map(a => x(a.t).toFixed(1) + "," + y(a.v).toFixed(1)).join(" "), fill:"none", stroke:"#E9965A", "stroke-width":2.2, "stroke-linejoin":"round", "stroke-linecap":"round" }));
+  [pts[0], pts[pts.length - 1]].forEach((p, i) => {
+    const t = svgEl("text", { x:x(p.t), y:H - 6, "text-anchor": i ? "end" : "start", fill:"#73695F", "font-size":9.5 });
+    t.textContent = new Date(p.t).toLocaleDateString("fr-FR", { day:"numeric", month:"short" }); svg.append(t);
+  });
+  box.append(svg, el("p", { class:"sub" }, "Points : pesées · ligne orange : moyenne sur 7 jours"));
+  return box;
 }
 
 /* ---------- réglages ---------- */
 function renderReglages(){
   const root = $("#view-reglages");
   const m = maxis();
-  const numRow = (key, label, sub, unit) => {
+  const numRow = (key, label, sub) => {
     const inp = el("input", { type:"text", inputmode:"decimal", "aria-label":label,
       onchange: ev => {
         const v = parseFloat(ev.target.value.replace(",", "."));
-        if (!isFinite(v)) { ev.target.value = fr(maxis()[key]); return; }
+        if (!isFinite(v)){ ev.target.value = fr(maxis()[key]); return; }
         reglages.maxis = Object.assign({}, reglages.maxis, { [key]: v });
         store.set(K_REGLAGES, reglages); toast("Charges recalculées");
       } });
@@ -530,32 +922,54 @@ function renderReglages(){
     return el("div", { class:"row" }, el("div", {}, el("label", {}, label), el("div", { class:"sub" }, sub)), inp);
   };
   const date = el("input", { type:"date", "aria-label":"Début du cycle",
-    onchange: ev => { if (ev.target.value){ reglages.debut = ev.target.value; store.set(K_REGLAGES, reglages); toast("Date de début changée"); } } });
+    onchange: ev => { if (ev.target.value){ reglages.debut = ev.target.value; store.set(K_REGLAGES, reglages); const cw = currentWeek(); state.week = cw.week; toast("Date de début changée"); } } });
   date.value = debut();
+  const base = el("input", { type:"time", "aria-label":"Temps au lit visé", style:"width:120px",
+    onchange: ev => { if (ev.target.value){ reglages.baseLit = ev.target.value; store.set(K_REGLAGES, reglages); toast("Base de sommeil changée"); } } });
+  base.value = reglages.baseLit || (P.recup && P.recup.baseLit) || "08:30";
+
+  const modeSeg = el("div", { class:"mini-seg", role:"group", "aria-label":"Mode du métronome" }, ...[["phases", "Phases"], ["simple", "Simple"]].map(([v, lab]) =>
+    el("button", { "aria-pressed": String(metroMode() === v), onclick: () => { reglages.metroMode = v; store.set(K_REGLAGES, reglages); renderReglages(); } }, lab)));
+  const vol = el("input", { type:"range", min:"0.1", max:"1", step:"0.05", "aria-label":"Volume du métronome",
+    oninput: ev => { reglages.metroVol = Number(ev.target.value); store.set(K_REGLAGES, reglages); } });
+  vol.value = metroVol();
+  const test = el("button", { class:"mini-seg", style:"padding:8px 12px;font-size:13px;color:var(--accent)", onclick: () => {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + 0.05; ["E", "I", "C"].forEach((k, i) => beep(t + i * 0.5, k, true));
+  } }, "Tester les sons");
 
   const file = el("input", { type:"file", accept:"application/json,.json", hidden:true, onchange: importFile });
-  const used = (() => { try { return Math.round((localStorage.getItem(K_JOURNAL) || "").length / 1024); } catch(e){ return 0; } })();
+  const used = (() => { try { return Math.round(((localStorage.getItem(K_JOURNAL) || "").length + (localStorage.getItem(K_RECUP) || "").length) / 1024); } catch(e){ return 0; } })();
   root.replaceChildren(
     el("h2", { class:"sec" }, "Maxis"),
     el("section", { class:"card" },
-      numRow("poidsCorps", "Poids du corps", "pour le lest des dips", "kg"),
-      numRow("frontSquat", "Front squat", "1RM en kg", "kg"),
-      numRow("souleveDeTerre", "Soulevé de terre", "1RM en kg", "kg"),
-      numRow("dipsLest", "Dips — lest max", "kg ajoutés sur 1 rep", "kg")),
+      numRow("poidsCorps", "Poids du corps", "pour le lest des dips"),
+      numRow("frontSquat", "Front squat", "1RM en kg"),
+      numRow("souleveDeTerre", "Soulevé de terre", "1RM en kg"),
+      numRow("dipsLest", "Dips — lest max", "kg ajoutés sur 1 rep")),
     el("h2", { class:"sec" }, "Cycle"),
     el("section", { class:"card" },
-      el("div", { class:"row" }, el("div", {}, el("label", {}, "Début (lundi de la S1)")), date)),
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Début (lundi de la S1)"), el("div", { class:"sub" }, "L'appli s'ouvre sur la semaine et la séance du jour")), date)),
+    el("h2", { class:"sec" }, "Métronome · 60 BPM"),
+    el("section", { class:"card" },
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Mode"), el("div", { class:"sub" }, "Phases : un son par phase du tempo · Simple : 2 temps + 2 temps")), modeSeg),
+      el("div", { class:"row" }, el("label", {}, "Volume"), vol),
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "Grave : descente · moyen : pause · aigu : montée")), test)),
+    el("p", { class:"help" }, "Sur iPhone, monte le volume média. Le métronome garde l'écran allumé pendant la série."),
+    el("h2", { class:"sec" }, "Sommeil"),
+    el("section", { class:"card" },
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Temps au lit visé"), el("div", { class:"sub" }, "Base de calcul de la dette")), base)),
     el("h2", { class:"sec" }, "Sauvegarde"),
-    el("button", { class:"btn primary", onclick: exportData }, "Exporter mes notes"),
+    el("button", { class:"btn primary", onclick: exportData }, "Exporter mes données"),
     el("button", { class:"btn", onclick: () => file.click() }, "Importer une sauvegarde"),
     file,
-    el("p", { class:"help" }, "Tes charges et tes notes restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
+    el("p", { class:"help" }, "Tes séances, ton sommeil et ton poids restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
     el("p", { class:"help", style:"text-align:center;margin-top:22px" }, "ValProg · version " + VERSION)
   );
 }
 async function exportData(){
-  const data = { app:"valprog", exporte: new Date().toISOString(), journal, reglages };
-  const name = "valprog-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json";
+  const data = { app:"valprog", exporte: new Date().toISOString(), journal, reglages, recup };
+  const name = "valprog-sauvegarde-" + isoDate(new Date()) + ".json";
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
   try {
     const f = new File([blob], name, { type:"application/json" });
@@ -572,9 +986,9 @@ function importFile(ev){
     try {
       const d = JSON.parse(rd.result);
       if (!d || !["carapace", "valprog"].includes(d.app) || !d.journal || !d.journal.seances) throw new Error("format");
-      if (!confirm("Remplacer les notes de ce téléphone par celles de la sauvegarde ?")) return;
-      journal = d.journal; reglages = d.reglages || {};
-      store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages);
+      if (!confirm("Remplacer les données de ce téléphone par celles de la sauvegarde ?")) return;
+      journal = d.journal; reglages = d.reglages || {}; recup = d.recup && d.recup.jours ? d.recup : { jours:{} };
+      store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages); store.set(K_RECUP, recup);
       toast("Sauvegarde importée"); render();
     } catch(e){ toast("Ce fichier n'est pas une sauvegarde ValProg"); }
   };
@@ -588,33 +1002,45 @@ function toast(msg){
   let t = $(".toast");
   if (!t){ t = el("div", { class:"toast", role:"status" }); document.body.append(t); }
   t.textContent = msg; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2400);
 }
 function render(){
   renderHeader();
-  for (const t of ["seance", "volume", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
+  for (const t of ["seance", "volume", "recup", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
   document.querySelectorAll("nav.tabs button").forEach(b => {
     if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   if (state.tab === "seance") renderSeance();
   if (state.tab === "volume") renderVolume();
+  if (state.tab === "recup") renderRecup();
   if (state.tab === "reglages") renderReglages();
 }
 $("#prev").addEventListener("click", () => { if (state.week > 1){ state.week--; render(); window.scrollTo(0, 0); } });
 $("#next").addEventListener("click", () => { if (state.week < P.semaines){ state.week++; render(); window.scrollTo(0, 0); } });
-document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+$("#weekinfo").addEventListener("click", () => { state.picker = !state.picker; renderHeader(); });
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  if (metro) return;
+  state.tab = b.dataset.tab; state.picker = false;
+  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; }
+  render(); window.scrollTo(0, 0);
+}));
+
+/* rouvrir l'appli un autre jour la recale sur la semaine et la séance du jour */
+let lastOpenDay = isoDate(new Date());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !P || metro) return;
+  const d = isoDate(new Date());
+  if (d !== lastOpenDay){ lastOpenDay = d; state.week = currentWeek().week; state.sid = defaultSession(); render(); }
+});
 
 async function boot(){
   try {
     const res = await fetch("programme.json", { cache:"no-cache" });
     P = await res.json();
     store.set(K_PROG, P);
-  } catch(e){
-    P = store.get(K_PROG, null);
-  }
-  if (!P){ document.getElementById("view-seance").textContent = "Programme introuvable : ouvre l'appli une première fois avec du réseau."; return; }
-  const cw = currentWeek();
-  state.week = cw.week;
+  } catch(e){ P = store.get(K_PROG, null); }
+  if (!P){ $("#view-seance").textContent = "Programme introuvable : ouvre l'appli une première fois avec du réseau."; return; }
+  state.week = currentWeek().week;
   state.sid = defaultSession();
   render();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
