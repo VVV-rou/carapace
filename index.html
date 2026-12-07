@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Carapace</title>
+<title>ValProg</title>
 <meta name="description" content="Programme de musculation et journal de séances.">
 <meta name="theme-color" content="#0E0D0C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Carapace">
+<meta name="apple-mobile-web-app-title" content="ValProg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -182,7 +182,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
 <script>
 "use strict";
-/* Carapace — programme + journal de séances.
+/* ValProg — programme + journal de séances.
    Le programme vient de programme.json (dépôt). Le journal (charges, reps, notes)
    et les réglages restent sur l'appareil (localStorage), avec export/import. */
 
@@ -550,12 +550,12 @@ function renderReglages(){
     el("button", { class:"btn", onclick: () => file.click() }, "Importer une sauvegarde"),
     file,
     el("p", { class:"help" }, "Tes charges et tes notes restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
-    el("p", { class:"help", style:"text-align:center;margin-top:22px" }, "Carapace · version " + VERSION)
+    el("p", { class:"help", style:"text-align:center;margin-top:22px" }, "ValProg · version " + VERSION)
   );
 }
 async function exportData(){
-  const data = { app:"carapace", exporte: new Date().toISOString(), journal, reglages };
-  const name = "carapace-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json";
+  const data = { app:"valprog", exporte: new Date().toISOString(), journal, reglages };
+  const name = "valprog-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json";
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
   try {
     const f = new File([blob], name, { type:"application/json" });
@@ -571,12 +571,12 @@ function importFile(ev){
   rd.onload = () => {
     try {
       const d = JSON.parse(rd.result);
-      if (!d || d.app !== "carapace" || !d.journal || !d.journal.seances) throw new Error("format");
+      if (!d || !["carapace", "valprog"].includes(d.app) || !d.journal || !d.journal.seances) throw new Error("format");
       if (!confirm("Remplacer les notes de ce téléphone par celles de la sauvegarde ?")) return;
       journal = d.journal; reglages = d.reglages || {};
       store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages);
       toast("Sauvegarde importée"); render();
-    } catch(e){ toast("Ce fichier n'est pas une sauvegarde Carapace"); }
+    } catch(e){ toast("Ce fichier n'est pas une sauvegarde ValProg"); }
   };
   rd.readAsText(f);
   ev.target.value = "";

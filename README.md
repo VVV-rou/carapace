@@ -1,4 +1,4 @@
-# Carapace
+# ValProg
 
 Application web (PWA, hors ligne) du programme de musculation « carapace » :
 séances A/B/C semaine par semaine avec les charges calculées, journal de

@@ -1,4 +1,4 @@
-/* Carapace — service worker
+/* ValProg — service worker
    Code et programme : réseau d'abord (les mises à jour arrivent), cache en secours hors ligne.
    Polices : cache d'abord.
    VERSION est remplacée par l'identifiant du commit au déploiement. */
