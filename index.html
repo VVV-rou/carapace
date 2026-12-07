@@ -191,6 +191,7 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .chart h3{font-size:14.5px;font-weight:500}
 .chart .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .chart svg{display:block;width:100%;height:auto;margin-top:8px}
+.chart button:disabled{opacity:.3}
 .chart .empty{font-size:13px;color:var(--ink-3);padding:14px 0}
 
 /* iPhone : les champs date/heure de Safari ont une largeur propre qui déborde ; on les remet dans le cadre */
@@ -475,21 +476,17 @@ function renderPicker(){
 }
 
 /* ---------- séance ---------- */
-/* tempo affiché sur la carte (le métronome, lui, reste fixe à 60 BPM) */
+/* tempo affiché sur la carte, dans l'ordre du mouvement à partir de la mise en place
+   (ex. 3-0-X-0 : descente 3 s, 0 en bas, montée explosive, 0 en haut).
+   Le métronome, lui, reste fixe à 60 BPM. */
 function tempoLine(exId){
   const t = P.exercices[exId].tempo;
   const box = el("div", { class:"tempo", "aria-label":"Tempo" });
   if (!t) return box;
-  if (t === "force"){ box.append(el("span", {}, el("i", { class:"k-C" }), "Force : tempo libre, remontée explosive")); return box; }
-  const v = x => x === "explosive" ? "explosive" : fr(x) + " s";
-  const parts = [["descente", "Descente", "E"], ["bas", "En bas", "I"], ["montee", "Montée", "C"], ["haut", "En haut", "I"]];
-  // dans l'ordre du mouvement : les exercices qui partent en bas commencent par la montée
-  const order = Object.keys(t)[0] === "montee" ? [2, 3, 0, 1] : [0, 1, 2, 3];
-  for (const i of order){
-    const [k, lab, cls] = parts[i];
-    if (t[k] == null) continue;
-    box.append(el("span", {}, el("i", { class:"k-" + cls }), lab + " " + v(t[k])));
-  }
+  if (t === "force"){ box.append(el("span", {}, "Force : remontée explosive")); return box; }
+  const v = x => x === "explosive" ? "X" : fr(x);
+  const keys = Object.keys(t);   // l'ordre du fichier = l'ordre du mouvement
+  box.append(el("span", {}, "Tempo ", el("b", { class:"num", style:"color:var(--ink)" }, keys.map(k => v(t[k])).join("-"))));
   return box;
 }
 
@@ -869,39 +866,64 @@ function sleepChart(endIso){
   return box;
 }
 
+/* poids : fenêtre de 7 jours, flèches pour remonter semaine par semaine */
 function weightChart(){
-  const keys = Object.keys(recup.jours).filter(k => recup.jours[k].poids != null).sort();
+  const all = Object.keys(recup.jours).filter(k => recup.jours[k].poids != null).sort();
   const box = el("section", { class:"chart" });
-  if (!keys.length){ box.append(el("h3", {}, "Poids du matin"), el("p", { class:"empty" }, "Renseigne ton poids le matin : la courbe et la moyenne apparaîtront ici.")); return box; }
-  const pts = keys.slice(-90).map(k => ({ k, t: new Date(k + "T12:00:00").getTime(), v: recup.jours[k].poids }));
-  // moyenne mobile sur 7 jours calendaires
-  const avg = pts.map(p => { const win = pts.filter(q => q.t <= p.t && q.t > p.t - 7 * 864e5); return { t:p.t, v: win.reduce((s, q) => s + q.v, 0) / win.length }; });
-  const last = avg[avg.length - 1].v;
-  const prev = avg.find(a => a.t >= pts[pts.length - 1].t - 7 * 864e5 - 1);
-  const delta = prev ? last - prev.v : 0;
-  box.append(el("h3", {}, "Poids du matin · moyenne 7 jours " + fr(r1(last)) + " kg"),
-    el("p", { class:"sub" }, pts.length > 1 ? (delta >= 0 ? "+" : "−") + fr(Math.abs(r1(delta))) + " kg sur 7 jours · objectif +0,25 à +0,4 kg/semaine" : "Une pesée enregistrée."));
-  const W = 340, H = 170, L = 34, R = 8, T = 12, B = 22;
-  const vs = pts.map(p => p.v);
-  let lo = Math.min(...vs), hi = Math.max(...vs);
-  if (hi - lo < 2){ const c = (hi + lo) / 2; lo = c - 1; hi = c + 1; }
-  lo -= 0.3; hi += 0.3;
-  const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 864e5);
-  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0);
-  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Poids du matin et moyenne sur 7 jours" });
-  const step = hi - lo > 6 ? 2 : 1;
-  for (let v = Math.ceil(lo); v <= Math.floor(hi); v += step){
-    svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
-    const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = v; svg.append(t);
+  if (!all.length){ box.append(el("h3", {}, "Poids du matin"), el("p", { class:"empty" }, "Renseigne ton poids le matin : le graphique de la semaine apparaîtra ici.")); return box; }
+  const off = state.wOff || 0;
+  const end = new Date(); end.setDate(end.getDate() - 7 * off);
+  const days = daysBack(isoDate(end), 7);
+  const prevDays = daysBack(days[0], 8).slice(0, 7);
+  const val = k => recup.jours[k] && recup.jours[k].poids != null ? recup.jours[k].poids : null;
+  const mean = ks => { const v = ks.map(val).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const m = mean(days), mp = mean(prevDays);
+  const olderExists = all[0] < days[0];
+
+  const nav = (dir, label, disabled) => el("button", { class:"arrow", "aria-label":label, disabled: disabled || null,
+    style:"width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2)",
+    onclick: () => { state.wOff = Math.max(0, off + dir); renderRecup(); } });
+  const left = nav(1, "Semaine précédente", !olderExists); left.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  const right = nav(-1, "Semaine suivante", off === 0); right.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+  const d0 = new Date(days[0] + "T12:00:00"), d6 = new Date(days[6] + "T12:00:00");
+  const period = fmtDay(d0) + " – " + fmtDay(d6);
+  box.append(el("div", { style:"display:flex;align-items:center;gap:8px" }, left,
+    el("div", { style:"flex:1;text-align:center" }, el("h3", {}, off === 0 ? "7 derniers jours" : period), el("p", { class:"sub" }, off === 0 ? period : "")), right));
+  box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" },
+    m != null ? "Moyenne " + fr(r1(m)) + " kg" + (mp != null ? " · " + (m - mp >= 0 ? "+" : "−") + fr(Math.abs(r1(m - mp))) + " kg vs semaine d'avant" : "") : "Pas de pesée sur cette période"));
+
+  const vs = days.map(val).filter(x => x != null);
+  if (vs.length){
+    const W = 340, H = 160, L = 34, R = 10, T = 14, B = 22;
+    let lo = Math.min(...vs), hi = Math.max(...vs);
+    if (m != null){ lo = Math.min(lo, m); hi = Math.max(hi, m); }
+    if (hi - lo < 1.5){ const c = (hi + lo) / 2; lo = c - 0.75; hi = c + 0.75; }
+    lo -= 0.2; hi += 0.2;
+    const slot = (W - L - R) / 7;
+    const x = i => L + slot * i + slot / 2;
+    const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+    const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Poids du matin, " + period });
+    const step = hi - lo > 4 ? 1 : 0.5;
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step){
+      svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
+      const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = fr(v); svg.append(t);
+    }
+    if (m != null){
+      svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(m), y2:y(m), stroke:"#E9965A", "stroke-width":1.2, "stroke-dasharray":"4 3" }));
+    }
+    const pts = days.map((k, i) => ({ i, v: val(k) })).filter(p => p.v != null);
+    if (pts.length > 1) svg.append(svgEl("polyline", { points: pts.map(p => x(p.i).toFixed(1) + "," + y(p.v).toFixed(1)).join(" "), fill:"none", stroke:"#ADA49A", "stroke-width":1.6, "stroke-linejoin":"round" }));
+    pts.forEach(p => {
+      svg.append(svgEl("circle", { cx:x(p.i), cy:y(p.v), r:3.6, fill:"#F3EEE8" }));
+      const t = svgEl("text", { x:x(p.i), y:y(p.v) - 8, "text-anchor":"middle", fill:"#ADA49A", "font-size":9.5, "font-family":"Fragment Mono, monospace" }); t.textContent = fr(p.v); svg.append(t);
+    });
+    days.forEach((k, i) => {
+      const d = new Date(k + "T12:00:00");
+      const t = svgEl("text", { x:x(i), y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 });
+      t.textContent = d.toLocaleDateString("fr-FR", { weekday:"short" }).slice(0, 3) + " " + d.getDate(); svg.append(t);
+    });
+    box.append(svg, el("p", { class:"sub" }, "Points : pesées · pointillés orange : moyenne de la semaine · objectif +0,25 à +0,4 kg par semaine"));
   }
-  pts.forEach(p => svg.append(svgEl("circle", { cx:x(p.t), cy:y(p.v), r:2.6, fill:"#ADA49A", opacity:.7 })));
-  if (avg.length > 1) svg.append(svgEl("polyline", { points: avg.map(a => x(a.t).toFixed(1) + "," + y(a.v).toFixed(1)).join(" "), fill:"none", stroke:"#E9965A", "stroke-width":2.2, "stroke-linejoin":"round", "stroke-linecap":"round" }));
-  [pts[0], pts[pts.length - 1]].forEach((p, i) => {
-    const t = svgEl("text", { x:x(p.t), y:H - 6, "text-anchor": i ? "end" : "start", fill:"#73695F", "font-size":9.5 });
-    t.textContent = new Date(p.t).toLocaleDateString("fr-FR", { day:"numeric", month:"short" }); svg.append(t);
-  });
-  box.append(svg, el("p", { class:"sub" }, "Points : pesées · ligne orange : moyenne sur 7 jours"));
   return box;
 }
 
@@ -1017,7 +1039,7 @@ $("#weekinfo").addEventListener("click", () => { state.picker = !state.picker; r
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
   if (metro) return;
   state.tab = b.dataset.tab; state.picker = false;
-  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; }
+  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; }
   render(); window.scrollTo(0, 0);
 }));
 
