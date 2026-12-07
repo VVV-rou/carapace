@@ -1,0 +1,250 @@
+{
+  "titre": "Programme haut du corps « carapace »",
+  "debut": "2027-01-04",
+  "semaines": 10,
+  "maxis": {
+    "poidsCorps": 80,
+    "frontSquat": 124,
+    "souleveDeTerre": 170,
+    "dipsLest": 50
+  },
+  "muscles": [
+    { "id": "pecs",     "nom": "Pectoraux",               "cible": [13, 15] },
+    { "id": "triceps",  "nom": "Triceps",                 "cible": [12, 16] },
+    { "id": "biceps",   "nom": "Biceps",                  "cible": [12, 16] },
+    { "id": "deltAnt",  "nom": "Deltoïdes antérieurs",    "cible": [12, 15] },
+    { "id": "deltLat",  "nom": "Deltoïdes latéraux",      "cible": [12, 15] },
+    { "id": "deltPost", "nom": "Deltoïdes postérieurs",   "cible": [12, 15] },
+    { "id": "trapSup",  "nom": "Trapèze supérieur",       "cible": [12, 15] },
+    { "id": "trapMoy",  "nom": "Trapèze moyen",           "cible": [12, 15] },
+    { "id": "trapInf",  "nom": "Trapèze inférieur",       "cible": [10, 15] },
+    { "id": "dorsal",   "nom": "Grand dorsal (entretien)", "cible": [10, 12] }
+  ],
+  "exercices": {
+    "frontSquat": {
+      "nom": "Front squat",
+      "muscles": {}
+    },
+    "sdt": {
+      "nom": "Soulevé de terre",
+      "muscles": {}
+    },
+    "dips": {
+      "nom": "Dips lestés — programme russe",
+      "consigne": "% de la masse totale (poids du corps + lest). Les 6 × 2 à 80 % et les séries à 75 % ou moins ne comptent pas en séries effectives.",
+      "muscles": { "pecs": 1, "triceps": 0.5, "deltAnt": 0.5 }
+    },
+    "presse": {
+      "nom": "Presse-écarté inclinée aux haltères (banc 30-45°), supination",
+      "consigne": "Mains toujours au-dessus des coudes, bras proches du corps ; descente 2-3 s. Volume ajusté aux dips pour 13-15 séries de pecs.",
+      "muscles": { "pecs": 1, "triceps": 0.5, "deltAnt": 0.5 }
+    },
+    "extCouche": {
+      "nom": "Extension triceps couché aux haltères",
+      "consigne": "Insiste sur la fin de l'extension.",
+      "muscles": { "triceps": 1 }
+    },
+    "curlSupi": {
+      "nom": "Curl haltères assis en supination",
+      "muscles": { "biceps": 1 }
+    },
+    "jmPress": {
+      "nom": "JM press + élastique",
+      "consigne": "L'élastique charge le verrouillage des coudes.",
+      "muscles": { "triceps": 1 }
+    },
+    "preacher": {
+      "nom": "Preacher curl en supination",
+      "muscles": { "biceps": 1 }
+    },
+    "extOverhead": {
+      "nom": "Extension triceps 1 bras au-dessus de la tête",
+      "muscles": { "triceps": 1 }
+    },
+    "hammer": {
+      "nom": "Hammer curl haltères assis",
+      "muscles": { "biceps": 1 }
+    },
+    "rowingSupi": {
+      "nom": "Rowing barre buste penché en supination, coudes serrés",
+      "consigne": "Coudes vers les hanches : c'est le grand dorsal qui tire. Sangles.",
+      "muscles": { "dorsal": 1, "biceps": 0.5 }
+    },
+    "tractions": {
+      "nom": "Tractions lestées aux anneaux",
+      "consigne": "Coudes plus écartés que d'habitude ; bras tendus en bas. Sangles.",
+      "muscles": { "dorsal": 1, "biceps": 0.5 }
+    },
+    "kelso": {
+      "nom": "Kelso shrug à la barre (banc incliné ~45°)",
+      "consigne": "Bras tendus : seules les omoplates se rapprochent, pause 2 s. Sangles.",
+      "muscles": { "trapSup": 1, "trapMoy": 1, "trapInf": 0.5 }
+    },
+    "scapPullUps": {
+      "nom": "Scap pull-ups lestés",
+      "consigne": "Bras tendus : épaules vers le bas et l'arrière, poitrine sortie, pause 2 s. Sangles.",
+      "muscles": { "trapInf": 1, "trapSup": 0.5, "trapMoy": 0.5 }
+    },
+    "elevLat": {
+      "nom": "Élévations latérales 1 bras, couché sur le côté (banc 45-60°)",
+      "consigne": "Tension maximale bras bas, arrêt vers 80°.",
+      "muscles": { "deltLat": 1 }
+    },
+    "elevFront": {
+      "nom": "Élévations frontales haltères en pronation",
+      "consigne": "Sur les 2 premiers tours du tri-set.",
+      "muscles": { "deltAnt": 1 }
+    },
+    "oiseau": {
+      "nom": "Oiseau buste appuyé, haut du dos arrondi",
+      "consigne": "Les omoplates ne se rapprochent pas : seuls les bras s'écartent.",
+      "muscles": { "deltPost": 1 }
+    }
+  },
+  "prescriptions": {
+    "fsMontee": {
+      "base": "frontSquat",
+      "semaines": [
+        { "s": 6, "r": 3, "pct": 80 },
+        { "s": 6, "r": 4, "pct": 80 },
+        { "s": 6, "r": 5, "pct": 80 },
+        { "s": 6, "r": 6, "pct": 80 },
+        { "s": 5, "r": 5, "pct": 85 },
+        { "s": 4, "r": 4, "pct": 90 },
+        { "s": 3, "r": 3, "pct": 95 },
+        { "s": 2, "r": 2, "pct": 100 },
+        { "s": 1, "r": 1, "pct": 105, "note": "Test" },
+        { "s": 3, "r": 3, "pct": 70, "note": "Semaine allégée" }
+      ]
+    },
+    "fsNerveux": {
+      "base": "frontSquat",
+      "semaines": [
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80 },
+        { "s": 3, "r": 2, "pct": 70 },
+        { "s": 3, "r": 2, "pct": 70, "note": "Semaine allégée" }
+      ]
+    },
+    "sdt": {
+      "base": "souleveDeTerre",
+      "semaines": [
+        { "s": 4, "r": 8, "pct": 60, "note": "Accumulation, RPE 6-7" },
+        { "s": 4, "r": 8, "pct": 62, "note": "Accumulation, RPE 6-7" },
+        { "s": 5, "r": 6, "pct": 68, "note": "Accumulation, RPE 6-7" },
+        { "s": 5, "r": 6, "pct": 71, "note": "Accumulation, RPE 6-7" },
+        { "s": 5, "r": 5, "pct": 76 },
+        { "s": 5, "r": 4, "pct": 80 },
+        { "s": 4, "r": 3, "pct": 85 },
+        { "s": 3, "r": 2, "pct": 90 },
+        { "s": 3, "r": 3, "pct": 80, "note": "D'abord un single à RPE 8 (~155-160 kg), puis 3 × 3" },
+        { "s": 3, "r": 5, "pct": 59, "note": "Test optionnel : single à RPE 9, sinon 3 × 5" }
+      ]
+    },
+    "dipsA": {
+      "base": "dips",
+      "semaines": [
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 6, "r": 4, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier (front squat 6 × 6)" },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier (front squat 5 × 5)" },
+        { "s": 5, "r": 5, "pct": 85 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 2, "r": 2, "pct": 100 },
+        { "s": 3, "r": 3, "pct": 75, "compte": false },
+        { "s": 3, "r": 3, "pct": 70, "compte": false, "note": "Semaine allégée" }
+      ]
+    },
+    "dipsB": {
+      "base": "dips",
+      "semaines": [
+        { "s": 6, "r": 3, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 6, "r": 6, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier" },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier" },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 3, "r": 3, "pct": 95 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 3, "r": 3, "pct": 75, "compte": false },
+        null
+      ]
+    },
+    "dipsC": {
+      "base": "dips",
+      "semaines": [
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 6, "r": 5, "pct": 80 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier" },
+        { "s": 6, "r": 2, "pct": 80, "compte": false, "note": "Palier" },
+        { "s": 4, "r": 4, "pct": 90 },
+        { "s": 6, "r": 2, "pct": 80, "compte": false },
+        { "s": 1, "r": 1, "pct": 105, "note": "Test" },
+        { "s": 3, "r": 3, "pct": 75, "compte": false },
+        { "s": 3, "r": 3, "pct": 70, "compte": false, "note": "Semaine allégée" }
+      ]
+    },
+    "presseB": { "series": [3, 3, 3, 6, 6, 5, 4, 6, 6, 3], "r": "8-12", "effort": "RIR 1" },
+    "presseC": { "series": [5, 0, 5, 7, 7, 0, 7, 5, 7, 0], "r": "8-12", "effort": "RIR 1" }
+  },
+  "seances": [
+    {
+      "id": "A", "jour": "Lundi", "titre": "Lourd",
+      "blocs": [
+        { "repos": "3-4 min", "exercices": [ { "ex": "frontSquat", "presc": "fsMontee" } ] },
+        { "repos": "3 min", "exercices": [ { "ex": "dips", "presc": "dipsA" } ] },
+        { "repos": "2 min", "exercices": [
+          { "ex": "extCouche", "s": 3, "r": "15-20", "effort": "RIR 0-1" },
+          { "ex": "curlSupi", "s": 3, "r": "15-20", "effort": "RIR 0-1" } ] },
+        { "repos": "2 min", "exercices": [ { "ex": "rowingSupi", "s": 3, "r": "8-12", "effort": "RIR 1" } ] },
+        { "repos": "90 s", "exercices": [ { "ex": "kelso", "s": 5, "r": "8-12", "effort": "RIR 1" } ] },
+        { "repos": "90 s", "exercices": [
+          { "ex": "elevLat", "s": 4, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "elevFront", "s": 2, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "oiseau", "s": 4, "r": "12-20", "effort": "RIR 0-1" } ] }
+      ]
+    },
+    {
+      "id": "B", "jour": "Mercredi", "titre": "Tirage",
+      "blocs": [
+        { "repos": "3 min", "exercices": [ { "ex": "sdt", "presc": "sdt" } ] },
+        { "repos": "3 min", "exercices": [ { "ex": "dips", "presc": "dipsB" } ] },
+        { "repos": "2 min", "exercices": [
+          { "ex": "jmPress", "s": 3, "r": "8-12", "effort": "RIR 0-1" },
+          { "ex": "preacher", "s": 3, "r": "8-12", "effort": "RIR 0-1" } ] },
+        { "repos": "2 min", "exercices": [ { "ex": "presse", "presc": "presseB" } ] },
+        { "repos": "2-3 min", "exercices": [ { "ex": "tractions", "s": 4, "r": "6-10", "effort": "RIR 1-2" } ] },
+        { "repos": "90 s", "exercices": [ { "ex": "scapPullUps", "s": 5, "r": "8-12", "effort": "RIR 1" } ] },
+        { "repos": "90 s", "exercices": [
+          { "ex": "elevLat", "s": 4, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "elevFront", "s": 2, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "oiseau", "s": 4, "r": "12-20", "effort": "RIR 0-1" } ] }
+      ]
+    },
+    {
+      "id": "C", "jour": "Vendredi", "titre": "Nerveux",
+      "blocs": [
+        { "repos": "2 min", "exercices": [ { "ex": "frontSquat", "presc": "fsNerveux", "consigne": "Chaque rep explosive." } ] },
+        { "repos": "3 min", "exercices": [ { "ex": "dips", "presc": "dipsC" } ] },
+        { "repos": "2 min", "exercices": [
+          { "ex": "extOverhead", "s": 3, "r": "10-15", "effort": "RIR 0-1" },
+          { "ex": "hammer", "s": 3, "r": "6-10", "effort": "RIR 0-1" } ] },
+        { "repos": "2 min", "exercices": [ { "ex": "presse", "presc": "presseC" } ] },
+        { "repos": "2 min", "exercices": [ { "ex": "rowingSupi", "s": 3, "r": "8-12", "effort": "RIR 1" } ] },
+        { "repos": "90 s", "exercices": [ { "ex": "kelso", "s": 5, "r": "8-12", "effort": "RIR 1" } ] },
+        { "repos": "90 s", "exercices": [
+          { "ex": "elevLat", "s": 4, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "elevFront", "s": 2, "r": "12-20", "effort": "RIR 0-1" },
+          { "ex": "oiseau", "s": 4, "r": "12-20", "effort": "RIR 0-1" } ] }
+      ]
+    }
+  ]
+}

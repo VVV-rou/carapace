@@ -1,0 +1,41 @@
+name: Déploiement GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Vérification du programme
+        run: python3 -c "import json; json.load(open('programme.json'))"
+
+      - name: Assemblage du site
+        run: |
+          mkdir _site
+          cp -r index.html programme.json manifest.webmanifest sw.js icones _site/
+          # nouvelle version du cache hors ligne à chaque commit
+          sed -i "s/__VERSION__/${GITHUB_SHA::7}/" _site/sw.js _site/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

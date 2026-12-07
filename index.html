@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carapace</title>
+<meta name="description" content="Programme de musculation et journal de séances.">
+<meta name="theme-color" content="#0E0D0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carapace">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Fragment+Mono&display=swap">
+<style>
+:root{
+  --bg:#0E0D0C;
+  --surface:#181614;
+  --surface-2:#211E1B;
+  --line:#2C2824;
+  --line-2:#3B3530;
+  --ink:#F3EEE8;
+  --ink-2:#ADA49A;
+  --ink-3:#73695F;
+  --accent:#E9965A;
+  --accent-ink:#1A0F06;
+  --done:#8CC4A2;
+  --band:rgba(140,196,162,.14);
+  --warn:#E07A62;
+  --font-ui:"Familjen Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-num:"Fragment Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-ui);font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+p{margin:0}
+[hidden]{display:none!important}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* -------- structure -------- */
+#app{max-width:560px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
+header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 82%,transparent);padding:14px 0 12px;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.weekbar{display:flex;align-items:center;gap:10px}
+.weekbar .arrow{width:40px;height:40px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.weekbar .arrow:disabled{opacity:.35}
+.weekbar .arrow svg{width:18px;height:18px}
+.weekinfo{flex:1;text-align:center;min-width:0}
+.weekinfo .w{font-size:19px;font-weight:600}
+.weekinfo .d{font-size:12.5px;color:var(--ink-2)}
+.banner{font-size:12.5px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-top:10px;display:flex;gap:8px;align-items:center}
+.banner .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-top:12px}
+.seg button{border-radius:9px;padding:8px 4px;text-align:center;color:var(--ink-2);line-height:1.2}
+.seg button b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.seg button span{font-size:11.5px}
+.seg button[aria-pressed="true"]{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.seg button[aria-pressed="true"] b{color:var(--accent)}
+.seg button .tick{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--done);margin-left:5px;vertical-align:middle}
+
+/* -------- séance -------- */
+.bloc{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+.bloc-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.bloc-head .rest{text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.bloc-head .rest svg{width:14px;height:14px}
+.ex{padding:14px}
+.ex + .ex{border-top:1px dashed var(--line-2)}
+.ex h3{font-size:16.5px;line-height:1.3}
+.presc{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font-size:12.5px;border-radius:999px;padding:3px 9px;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink-2)}
+.pill.main{background:rgba(233,150,90,.12);border-color:rgba(233,150,90,.35);color:var(--accent)}
+.pill.load{color:var(--ink)}
+.pill.nocount{border-style:dashed;color:var(--ink-3)}
+.cue{font-size:13px;color:var(--ink-2);margin-top:8px}
+.wknote{font-size:13px;color:var(--accent);margin-top:6px}
+.last{font-size:12.5px;color:var(--ink-3);margin-top:8px}
+.last b{color:var(--ink-2);font-weight:500}
+.empty-ex{font-size:13.5px;color:var(--ink-3);margin-top:6px}
+
+.sets{margin-top:12px;display:grid;gap:6px}
+.set{display:grid;grid-template-columns:28px 1fr 1fr 44px;gap:6px;align-items:center}
+.set .n{font-size:12px;color:var(--ink-3);text-align:center}
+.field{position:relative}
+.field input{width:100%;height:42px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 34px 0 11px;font-family:var(--font-num);font-size:16px}
+.field input::placeholder{color:var(--ink-3)}
+.field .u{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11.5px;color:var(--ink-3);pointer-events:none}
+.check{width:44px;height:42px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);display:grid;place-items:center;color:var(--ink-3)}
+.check svg{width:18px;height:18px}
+.set.done .check{background:var(--done);border-color:var(--done);color:#0b1a12}
+.set.done input{border-color:rgba(140,196,162,.45)}
+.sets-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.mini{font-size:12.5px;color:var(--ink-2);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+textarea{width:100%;min-height:42px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:15px;line-height:1.4;margin-top:10px;display:block}
+textarea::placeholder{color:var(--ink-3)}
+.session-note{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:14px}
+.session-note h3{font-size:15px}
+.saved{font-size:12px;color:var(--ink-3);text-align:center;margin-top:14px;min-height:18px}
+
+/* -------- volume -------- */
+.vol-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:14px 2px 4px}
+.vol-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.lg-done{background:var(--accent)}
+.lg-plan{border:1.5px solid var(--ink-2)}
+.lg-band{background:var(--band);border:1px solid rgba(140,196,162,.4)}
+.vol{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:6px 14px 10px}
+.vrow{padding:10px 0}
+.vrow + .vrow{border-top:1px solid var(--line)}
+.vtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.vname{font-size:14.5px;font-weight:500}
+.vnums{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.vnums b{color:var(--ink);font-weight:500}
+.track{position:relative;height:14px;margin-top:7px;border-radius:5px;background:var(--bg)}
+.track .band{position:absolute;top:0;bottom:0;background:var(--band);border-left:1px solid rgba(140,196,162,.5);border-right:1px solid rgba(140,196,162,.5)}
+.track .fill{position:absolute;left:0;top:3px;bottom:3px;border-radius:3px;background:var(--accent)}
+.track .plan{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);border-radius:1px}
+.vsub{font-size:12px;color:var(--ink-3);margin-top:12px;line-height:1.5}
+.weeks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+.weeks button{height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.weeks button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin:20px 2px 0}
+
+/* -------- réglages -------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}
+.row + .row{border-top:1px solid var(--line)}
+.row label{font-size:15px}
+.row .sub{font-size:12px;color:var(--ink-3)}
+.row input{width:110px;height:40px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 10px;text-align:right;font-family:var(--font-num);font-size:16px}
+.row input[type="date"]{width:160px}
+.btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);font-weight:500;margin-top:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.help{font-size:12.5px;color:var(--ink-3);margin:10px 2px 0;line-height:1.5}
+
+/* -------- navigation -------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,13,12,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink-3)}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line-2);padding:9px 14px;border-radius:10px;font-size:13.5px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="weekbar">
+      <button class="arrow" id="prev" aria-label="Semaine précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="weekinfo"><div class="w" id="w-label">Semaine 1</div><div class="d" id="w-dates"></div></div>
+      <button class="arrow" id="next" aria-label="Semaine suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div class="banner" id="banner" hidden><span class="dot"></span><span id="banner-text"></span></div>
+    <div class="seg" id="seg" role="group" aria-label="Séance"></div>
+  </header>
+
+  <main id="view-seance"></main>
+  <main id="view-volume" hidden></main>
+  <main id="view-reglages" hidden></main>
+</div>
+
+<nav class="tabs" aria-label="Navigation">
+  <div class="in">
+    <button data-tab="seance" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séance</button>
+    <button data-tab="volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Volume</button>
+    <button data-tab="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+  </div>
+</nav>
+
+<script>
+"use strict";
+/* Carapace — programme + journal de séances.
+   Le programme vient de programme.json (dépôt). Le journal (charges, reps, notes)
+   et les réglages restent sur l'appareil (localStorage), avec export/import. */
+
+const VERSION = "__VERSION__";
+const K_JOURNAL = "carapace.journal";
+const K_REGLAGES = "carapace.reglages";
+const K_PROG = "carapace.programme";
+
+const store = {
+  get(k, fb){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+};
+
+let P = null;                       // programme
+let journal = store.get(K_JOURNAL, { seances:{} });
+if (!journal || typeof journal !== "object" || !journal.seances) journal = { seances:{} };
+let reglages = store.get(K_REGLAGES, {});
+const state = { week:1, sid:"A", tab:"seance" };
+
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "text") n.textContent = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()){ if (c == null || c === false) continue; n.append(c.nodeType ? c : document.createTextNode(c)); }
+  return n;
+};
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const fr = n => String(n).replace(".", ",");
+
+/* ---------- réglages ---------- */
+function maxis(){ return Object.assign({}, P.maxis, reglages.maxis || {}); }
+function debut(){ return reglages.debut || P.debut; }
+function mondayOf(week){
+  const d = new Date(debut() + "T12:00:00");
+  d.setDate(d.getDate() + (week - 1) * 7);
+  return d;
+}
+const fmtDay = d => d.toLocaleDateString("fr-FR", { day:"numeric", month:"short" });
+function currentWeek(){
+  const start = new Date(debut() + "T00:00:00");
+  const diff = Math.floor((Date.now() - start.getTime()) / 864e5);
+  if (diff < 0) return { week:1, before:true };
+  return { week: Math.min(P.semaines, Math.floor(diff / 7) + 1), before:false, after: diff >= P.semaines * 7 };
+}
+function defaultSession(){
+  const d = new Date().getDay(); // 0 dim
+  if (d === 1 || d === 2) return "A";
+  if (d === 3 || d === 4) return "B";
+  return "C";
+}
+
+/* ---------- prescriptions ---------- */
+function charge(base, pct){
+  const m = maxis();
+  if (base === "dips"){
+    const total = (Number(m.poidsCorps) + Number(m.dipsLest)) * pct / 100;
+    const lest = Math.round((total - Number(m.poidsCorps)) * 2) / 2;
+    return { kg: lest, label: lest > 0 ? "+" + fr(lest) + " kg" : "poids du corps" };
+  }
+  const max = Number(m[base]);
+  const kg = Math.round(max * pct / 100);
+  return { kg, label: kg + " kg" };
+}
+/* renvoie {s, r, effort, pct, kg, label, compte, note} ou null (pas d'exercice cette semaine) */
+function prescription(item, week){
+  if (item.presc){
+    const pr = P.prescriptions[item.presc];
+    if (pr.series){
+      const s = pr.series[week - 1];
+      if (!s) return null;
+      return { s, r: pr.r, effort: pr.effort, compte:true };
+    }
+    const w = pr.semaines[week - 1];
+    if (!w) return null;
+    const c = charge(pr.base, w.pct);
+    return { s:w.s, r:String(w.r), pct:w.pct, kg:c.kg, label:c.label, compte: w.compte !== false, note:w.note, base:pr.base };
+  }
+  return { s:item.s, r:item.r, effort:item.effort, compte:true };
+}
+
+/* ---------- journal ---------- */
+const keyOf = (week, sid) => "S" + week + "-" + sid;
+function entry(week, sid, create){
+  const k = keyOf(week, sid);
+  if (!journal.seances[k] && create) journal.seances[k] = { ex:{}, note:"" };
+  return journal.seances[k];
+}
+function exLog(week, sid, exId, create){
+  const e = entry(week, sid, create);
+  if (!e) return null;
+  if (!e.ex[exId] && create) e.ex[exId] = { sets:[], note:"" };
+  return e.ex[exId];
+}
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const ok = store.set(K_JOURNAL, journal);
+    const s = $("#saved");
+    if (s){
+      const t = new Date().toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+      s.textContent = ok ? "Enregistré sur ce téléphone à " + t : "Impossible d'enregistrer : exporte une sauvegarde dans Réglages.";
+    }
+  }, 250);
+}
+function sessionStarted(week, sid){
+  const e = entry(week, sid, false);
+  if (!e) return false;
+  return Object.values(e.ex).some(x => x.sets.some(s => s.done));
+}
+/* dernière fois qu'un exercice a été fait, avant (week, sid) */
+function lastTime(exId, week, sid){
+  const order = ["A", "B", "C"];
+  const rank = (w, s) => w * 10 + order.indexOf(s);
+  const here = rank(week, sid);
+  let best = null;
+  for (const [k, e] of Object.entries(journal.seances)){
+    const m = /^S(\d+)-([ABC])$/.exec(k);
+    if (!m) continue;
+    const r = rank(Number(m[1]), m[2]);
+    if (r >= here) continue;
+    const x = e.ex[exId];
+    if (!x || !x.sets.some(s => s.done)) continue;
+    if (!best || r > best.r) best = { r, week:Number(m[1]), sid:m[2], x };
+  }
+  return best;
+}
+
+/* ---------- rendu : séance ---------- */
+function renderHeader(){
+  const w = state.week;
+  $("#w-label").textContent = "Semaine " + w + (w === P.semaines ? " · allégée" : "");
+  const mon = mondayOf(w), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+  $("#w-dates").textContent = fmtDay(mon) + " – " + fmtDay(sun);
+  $("#prev").disabled = w <= 1;
+  $("#next").disabled = w >= P.semaines;
+  const cw = currentWeek();
+  const b = $("#banner");
+  if (cw.before){
+    b.hidden = false;
+    $("#banner-text").textContent = "Le cycle commence le " + new Date(debut() + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" }) + ".";
+  } else if (cw.after){
+    b.hidden = false;
+    $("#banner-text").textContent = "Le cycle est terminé : tes notes restent consultables.";
+  } else b.hidden = true;
+
+  const seg = $("#seg");
+  seg.hidden = state.tab !== "seance";
+  seg.replaceChildren(...P.seances.map(s => el("button", {
+    "aria-pressed": String(s.id === state.sid),
+    onclick: () => { state.sid = s.id; render(); window.scrollTo(0, 0); }
+  }, el("b", {}, s.id + " · " + s.titre, sessionStarted(w, s.id) ? el("span", { class:"tick", "aria-label":"commencée" }) : null), el("span", {}, s.jour))));
+}
+
+function renderSeance(){
+  const root = $("#view-seance");
+  const S = P.seances.find(s => s.id === state.sid);
+  const w = state.week;
+  const nodes = [];
+  let num = 0;
+  S.blocs.forEach(bloc => {
+    num++;
+    const kind = bloc.exercices.length === 3 ? "Tri-set" : bloc.exercices.length === 2 ? "Superset" : "Exercice";
+    const head = el("div", { class:"bloc-head" }, el("span", {}, num + " · " + kind));
+    const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos);
+    head.append(rest);
+    const card = el("section", { class:"bloc" }, head);
+    bloc.exercices.forEach(item => card.append(renderExercise(item, w, S.id)));
+    nodes.push(card);
+  });
+
+  const e = entry(w, S.id, false);
+  const ta = el("textarea", { placeholder:"Sensations, sommeil, douleurs, ce qu'il faudra changer…", rows:"3",
+    oninput: ev => { entry(w, S.id, true).note = ev.target.value; save(); } });
+  ta.value = e ? e.note || "" : "";
+  nodes.push(el("section", { class:"session-note" }, el("h3", {}, "Note de séance"), ta));
+  nodes.push(el("p", { class:"saved", id:"saved" }));
+  root.replaceChildren(...nodes);
+}
+
+function renderExercise(item, w, sid){
+  const def = P.exercices[item.ex];
+  const pr = prescription(item, w);
+  const box = el("div", { class:"ex" }, el("h3", {}, def.nom));
+  if (!pr){
+    box.append(el("p", { class:"empty-ex" }, "Pas de série cette semaine."));
+    return box;
+  }
+  const pills = el("div", { class:"presc" });
+  const scheme = pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "");
+  pills.append(el("span", { class:"pill main num" }, scheme));
+  if (pr.label) pills.append(el("span", { class:"pill load num" }, pr.label));
+  if (pr.effort) pills.append(el("span", { class:"pill" }, pr.effort));
+  if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
+  box.append(pills);
+  if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
+  const cue = item.consigne || def.consigne;
+  if (cue) box.append(el("p", { class:"cue" }, cue));
+
+  const lt = lastTime(item.ex, w, sid);
+  if (lt){
+    const done = lt.x.sets.filter(s => s.done).map(s => (s.kg !== "" && s.kg != null ? fr(s.kg) : "–") + "×" + (s.reps || "–")).join(" · ");
+    box.append(el("p", { class:"last" }, "Dernière fois (S" + lt.week + " " + lt.sid + ") : ", el("b", { class:"num" }, done)));
+    if (lt.x.note) box.append(el("p", { class:"last" }, "Note : ", el("b", {}, lt.x.note)));
+  }
+
+  const log = exLog(w, sid, item.ex, false);
+  const n = Math.max(pr.s, log ? log.sets.length : 0);
+  const sets = el("div", { class:"sets" });
+  const repsFixed = /^\d+$/.test(pr.r) ? pr.r : "";
+  for (let i = 0; i < n; i++) sets.append(renderSet(item.ex, w, sid, i, pr, repsFixed));
+  box.append(sets);
+
+  const add = el("button", { class:"mini", onclick: () => {
+    const L = exLog(w, sid, item.ex, true);
+    while (L.sets.length < n) L.sets.push({ kg:"", reps:"", done:false });
+    L.sets.push({ kg:"", reps:"", done:false });
+    save(); renderSeance();
+  } }, "+ série");
+  box.append(el("div", { class:"sets-actions" }, add));
+
+  const ta = el("textarea", { placeholder:"Note sur l'exercice", rows:"1",
+    oninput: ev => { exLog(w, sid, item.ex, true).note = ev.target.value; save(); } });
+  ta.value = log ? log.note || "" : "";
+  box.append(ta);
+  return box;
+}
+
+function renderSet(exId, w, sid, i, pr, repsFixed){
+  const log = exLog(w, sid, exId, false);
+  const s = log && log.sets[i] ? log.sets[i] : { kg:"", reps:"", done:false };
+  const kgPh = pr.kg != null ? String(pr.kg) : "";
+  const row = el("div", { class:"set" + (s.done ? " done" : "") });
+  const upd = (field, v) => {
+    const L = exLog(w, sid, exId, true);
+    while (L.sets.length <= i) L.sets.push({ kg:"", reps:"", done:false });
+    L.sets[i][field] = v;
+    save();
+  };
+  const kg = el("input", { type:"text", inputmode:"decimal", placeholder: kgPh, "aria-label":"Charge série " + (i + 1),
+    oninput: ev => upd("kg", ev.target.value.replace(",", ".")) });
+  kg.value = s.kg != null && s.kg !== "" ? fr(s.kg) : "";
+  const reps = el("input", { type:"text", inputmode:"numeric", placeholder: repsFixed || pr.r, "aria-label":"Répétitions série " + (i + 1),
+    oninput: ev => upd("reps", ev.target.value) });
+  reps.value = s.reps || "";
+  const chk = el("button", { class:"check", "aria-label":"Série " + (i + 1) + " faite", "aria-pressed": String(!!s.done),
+    onclick: () => {
+      const L = exLog(w, sid, exId, true);
+      while (L.sets.length <= i) L.sets.push({ kg:"", reps:"", done:false });
+      const cur = L.sets[i];
+      cur.done = !cur.done;
+      if (cur.done){
+        if (cur.kg === "" && kgPh !== ""){ cur.kg = kgPh; kg.value = fr(kgPh); }
+        if (cur.reps === "" && repsFixed){ cur.reps = repsFixed; reps.value = repsFixed; }
+      }
+      row.classList.toggle("done", cur.done);
+      chk.setAttribute("aria-pressed", String(cur.done));
+      save(); renderHeader();
+    } });
+  chk.innerHTML = ICON_CHECK;
+  const unit = el("span", { class:"u" }, pr.base === "dips" ? "lest" : "kg");
+  row.append(
+    el("span", { class:"n num" }, String(i + 1)),
+    el("div", { class:"field" }, kg, unit),
+    el("div", { class:"field" }, reps, el("span", { class:"u" }, "reps")),
+    chk);
+  return row;
+}
+
+/* ---------- volume ---------- */
+function volume(week){
+  const plan = {}, done = {};
+  for (const m of P.muscles){ plan[m.id] = 0; done[m.id] = 0; }
+  for (const S of P.seances){
+    const e = entry(week, S.id, false);
+    for (const bloc of S.blocs) for (const item of bloc.exercices){
+      const def = P.exercices[item.ex];
+      const pr = prescription(item, week);
+      if (!pr || !pr.compte) continue;
+      const nDone = e && e.ex[item.ex] ? e.ex[item.ex].sets.filter(s => s.done).length : 0;
+      for (const [m, c] of Object.entries(def.muscles)){
+        if (!(m in plan)) continue;
+        plan[m] += pr.s * c;
+        done[m] += nDone * c;
+      }
+    }
+  }
+  return { plan, done };
+}
+const r1 = x => Math.round(x * 10) / 10;
+
+function renderVolume(){
+  const root = $("#view-volume");
+  const w = state.week;
+  const { plan, done } = volume(w);
+  const SCALE = 22;
+  const pos = v => Math.min(100, v / SCALE * 100) + "%";
+  const rows = P.muscles.map(m => {
+    const [lo, hi] = m.cible;
+    const track = el("div", { class:"track", role:"img", "aria-label": m.nom + " : " + fr(r1(done[m.id])) + " faites sur " + fr(r1(plan[m.id])) + " prévues, cible " + lo + " à " + hi });
+    track.append(el("div", { class:"band", style:"left:" + pos(lo) + ";width:calc(" + pos(hi) + " - " + pos(lo) + ")" }));
+    track.append(el("div", { class:"fill", style:"width:" + pos(done[m.id]) }));
+    track.append(el("div", { class:"plan", style:"left:calc(" + pos(plan[m.id]) + " - 1px)" }));
+    return el("div", { class:"vrow" },
+      el("div", { class:"vtop" },
+        el("span", { class:"vname" }, m.nom),
+        el("span", { class:"vnums num" }, el("b", {}, fr(r1(done[m.id]))), " / " + fr(r1(plan[m.id])) + " · cible " + lo + "-" + hi)),
+      track);
+  });
+  const weeks = el("div", { class:"weeks" }, ...Array.from({ length:P.semaines }, (_, i) => el("button", {
+    "aria-pressed": String(i + 1 === w), onclick: () => { state.week = i + 1; render(); }
+  }, "S" + (i + 1))));
+  root.replaceChildren(
+    el("div", { class:"vol-legend" },
+      el("span", {}, el("i", { class:"lg-done" }), "Faites"),
+      el("span", {}, el("i", { class:"lg-plan" }), "Prévues"),
+      el("span", {}, el("i", { class:"lg-band" }), "Cible")),
+    el("section", { class:"vol" }, ...rows),
+    el("p", { class:"vsub" }, "Séries effectives : muscle principal = 1, secondaire = 0,5. Une série compte quand tu coches ✓. Les séries qui ne comptent pas (dips en 6 × 2 à 80 %, séries à 75 % ou moins) sont exclues, comme le front squat et le soulevé de terre."),
+    el("h2", { class:"sec" }, "Semaine"),
+    weeks
+  );
+}
+
+/* ---------- réglages ---------- */
+function renderReglages(){
+  const root = $("#view-reglages");
+  const m = maxis();
+  const numRow = (key, label, sub, unit) => {
+    const inp = el("input", { type:"text", inputmode:"decimal", "aria-label":label,
+      onchange: ev => {
+        const v = parseFloat(ev.target.value.replace(",", "."));
+        if (!isFinite(v)) { ev.target.value = fr(maxis()[key]); return; }
+        reglages.maxis = Object.assign({}, reglages.maxis, { [key]: v });
+        store.set(K_REGLAGES, reglages); toast("Charges recalculées");
+      } });
+    inp.value = fr(m[key]);
+    return el("div", { class:"row" }, el("div", {}, el("label", {}, label), el("div", { class:"sub" }, sub)), inp);
+  };
+  const date = el("input", { type:"date", "aria-label":"Début du cycle",
+    onchange: ev => { if (ev.target.value){ reglages.debut = ev.target.value; store.set(K_REGLAGES, reglages); toast("Date de début changée"); } } });
+  date.value = debut();
+
+  const file = el("input", { type:"file", accept:"application/json,.json", hidden:true, onchange: importFile });
+  const used = (() => { try { return Math.round((localStorage.getItem(K_JOURNAL) || "").length / 1024); } catch(e){ return 0; } })();
+  root.replaceChildren(
+    el("h2", { class:"sec" }, "Maxis"),
+    el("section", { class:"card" },
+      numRow("poidsCorps", "Poids du corps", "pour le lest des dips", "kg"),
+      numRow("frontSquat", "Front squat", "1RM en kg", "kg"),
+      numRow("souleveDeTerre", "Soulevé de terre", "1RM en kg", "kg"),
+      numRow("dipsLest", "Dips — lest max", "kg ajoutés sur 1 rep", "kg")),
+    el("h2", { class:"sec" }, "Cycle"),
+    el("section", { class:"card" },
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Début (lundi de la S1)")), date)),
+    el("h2", { class:"sec" }, "Sauvegarde"),
+    el("button", { class:"btn primary", onclick: exportData }, "Exporter mes notes"),
+    el("button", { class:"btn", onclick: () => file.click() }, "Importer une sauvegarde"),
+    file,
+    el("p", { class:"help" }, "Tes charges et tes notes restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
+    el("p", { class:"help", style:"text-align:center;margin-top:22px" }, "Carapace · version " + VERSION)
+  );
+}
+async function exportData(){
+  const data = { app:"carapace", exporte: new Date().toISOString(), journal, reglages };
+  const name = "carapace-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json";
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+  try {
+    const f = new File([blob], name, { type:"application/json" });
+    if (navigator.canShare && navigator.canShare({ files:[f] })){ await navigator.share({ files:[f], title:name }); return; }
+  } catch(e){ if (e && e.name === "AbortError") return; }
+  const a = el("a", { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+function importFile(ev){
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d || d.app !== "carapace" || !d.journal || !d.journal.seances) throw new Error("format");
+      if (!confirm("Remplacer les notes de ce téléphone par celles de la sauvegarde ?")) return;
+      journal = d.journal; reglages = d.reglages || {};
+      store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages);
+      toast("Sauvegarde importée"); render();
+    } catch(e){ toast("Ce fichier n'est pas une sauvegarde Carapace"); }
+  };
+  rd.readAsText(f);
+  ev.target.value = "";
+}
+
+/* ---------- général ---------- */
+let toastTimer = null;
+function toast(msg){
+  let t = $(".toast");
+  if (!t){ t = el("div", { class:"toast", role:"status" }); document.body.append(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+function render(){
+  renderHeader();
+  for (const t of ["seance", "volume", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
+  document.querySelectorAll("nav.tabs button").forEach(b => {
+    if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (state.tab === "seance") renderSeance();
+  if (state.tab === "volume") renderVolume();
+  if (state.tab === "reglages") renderReglages();
+}
+$("#prev").addEventListener("click", () => { if (state.week > 1){ state.week--; render(); window.scrollTo(0, 0); } });
+$("#next").addEventListener("click", () => { if (state.week < P.semaines){ state.week++; render(); window.scrollTo(0, 0); } });
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
+
+async function boot(){
+  try {
+    const res = await fetch("programme.json", { cache:"no-cache" });
+    P = await res.json();
+    store.set(K_PROG, P);
+  } catch(e){
+    P = store.get(K_PROG, null);
+  }
+  if (!P){ document.getElementById("view-seance").textContent = "Programme introuvable : ouvre l'appli une première fois avec du réseau."; return; }
+  const cw = currentWeek();
+  state.week = cw.week;
+  state.sid = defaultSession();
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+boot();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:"){
+  navigator.serviceWorker.register("sw.js", { updateViaCache:"none" }).catch(() => {});
+}
+</script>
+</body>
+</html>
