@@ -224,6 +224,34 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webki
 .bilan span{font-size:13px;font-weight:400;color:var(--ink-2)}
 .bilan.pos{color:var(--done)} .bilan.neg{color:var(--warn)}
 
+/* -------- suivi -------- */
+.fh{font-size:16px;margin-bottom:10px}
+.flab{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:2px}
+h3.subsec{font-size:15px;margin:18px 2px 0;color:var(--ink-2);font-weight:500}
+.mensu-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.mensu-btn .mtxt{flex:1;min-width:0}
+.mensu-btn b{display:block;font-weight:600}
+.mensu-btn span span,.mensu-btn .mtxt > span{font-size:12.5px;color:var(--ink-3)}
+.mensu-btn.due{background:rgba(233,150,90,.14);border-color:var(--accent)}
+.mensu-btn.due b{color:var(--accent)}
+.mensu-btn.due .mtxt > span{color:var(--ink-2)}
+.badge{background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;flex:none}
+.delta7{font-size:13px;color:var(--ink-2);text-align:center;margin-top:4px}
+.delta7 b{color:var(--ink);font-weight:600}
+.delta7.warn b{color:var(--warn)}
+.alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(224,122,98,.14);border:1px solid rgba(224,122,98,.55);color:var(--ink);font-size:13px}
+.mrow{display:grid;grid-template-columns:1.6fr 1fr .8fr .8fr;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.mrow span:nth-child(n+3){color:var(--ink-2);text-align:right}
+.mrow b{font-weight:500;text-align:right}
+.mhead{border-top:none;font-size:11.5px;color:var(--ink-3)}
+.mhead span{text-align:right}
+#mensu{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px))}
+#mensu .in{max-width:560px;margin:0 auto}
+.mtop{display:flex;justify-content:space-between;align-items:center}
+.mtop h1{font-size:24px}
+.mini-x{font-size:14px;color:var(--ink-2);padding:8px 12px;border-radius:10px;border:1px solid var(--line-2)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 /* -------- réglages -------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0}
@@ -242,7 +270,7 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webki
 
 /* -------- navigation -------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,13,12,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav.tabs button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink-3)}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -268,10 +296,11 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
   <main id="view-seance"></main>
   <main id="view-volume" hidden></main>
-  <main id="view-repas" hidden></main>
-  <main id="view-recup" hidden></main>
+  <main id="view-suivi" hidden></main>
   <main id="view-reglages" hidden></main>
 </div>
+
+<section id="mensu" hidden></section>
 
 <section id="metro" hidden aria-live="polite">
   <div class="in">
@@ -289,8 +318,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <div class="in">
     <button data-tab="seance" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séance</button>
     <button data-tab="volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Volume</button>
-    <button data-tab="repas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.4-3.5 4-3.5 7v3H17"/></svg>Repas</button>
-    <button data-tab="recup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Récup</button>
+    <button data-tab="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Suivi</button>
     <button data-tab="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </div>
 </nav>
@@ -465,7 +493,7 @@ function lastTime(exId, week, sid){
 function renderHeader(){
   const w = state.week;
   const top = $("#top");
-  top.hidden = state.tab === "recup" || state.tab === "reglages" || state.tab === "repas";
+  top.hidden = state.tab === "suivi" || state.tab === "reglages";
   $("#w-label").textContent = "Semaine " + w + (w === P.semaines ? " · allégée" : "");
   const mon = mondayOf(w), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   $("#w-dates").textContent = fmtDay(mon) + " – " + fmtDay(sun);
@@ -827,76 +855,14 @@ function windowDays(offKey, endIso){
 }
 const dayLabel = k => { const d = new Date(k + "T12:00:00"); return d.toLocaleDateString("fr-FR", { weekday:"short" }).slice(0, 3) + " " + d.getDate(); };
 
-function renderRecup(){
-  const root = $("#view-recup");
-  const today = isoDate(new Date());
-  const date = state.recupDate || today;
-  const j = recup.jours[date] || {};
-  if (state.recupNote == null || state.recupDateShown !== date){ state.recupNote = j.note || null; state.recupDateShown = date; }
-
-  const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Jour",
-    onchange: ev => { if (ev.target.value){ state.recupDate = ev.target.value; state.recupResult = null; renderRecup(); } } });
-  const cIn = el("input", { type:"time", value: j.coucher || lastValue("coucher") || "23:00", "aria-label":"Heure de coucher" });
-  const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
-  const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
-  if (j.poids != null) pIn.value = fr(j.poids);
-
-  const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
-    "aria-pressed": String(state.recupNote === n),
-    onclick: () => { state.recupNote = n; notes.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === n))); }
-  }, el("b", {}, String(n)), el("span", {}, lab))));
-
-  const valider = () => {
-    if (!cIn.value || !lIn.value){ toast("Renseigne l'heure de coucher et de lever"); return; }
-    if (!state.recupNote){ toast("Choisis une note de 1 à 5"); return; }
-    const poids = parseFloat(pIn.value.replace(",", "."));
-    recup.jours[date] = Object.assign({}, recup.jours[date], { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : null });
-    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
-    state.recupResult = date;
-    renderRecup();
-  };
-
-  const nodes = [
-    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil et poids du matin. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
-    el("section", { class:"form" },
-      el("div", { class:"f-field" }, el("label", {}, "Nuit se terminant le"), dIn),
-      el("div", { class:"f-gap" }),
-      el("div", { class:"f-row" },
-        el("div", { class:"f-field" }, el("label", {}, "Couché à"), cIn),
-        el("div", { class:"f-field" }, el("label", {}, "Levé à"), lIn)),
-      el("div", { class:"f-gap" }),
-      el("div", { class:"f-field" }, el("label", {}, "Comment tu te sens au réveil ? (3 = normal)"), notes),
-      el("div", { class:"f-gap" }),
-      el("div", { class:"f-field" }, el("label", {}, "Poids à jeun"), pIn),
-      el("button", { class:"btn primary", onclick: valider }, recup.jours[date] && recup.jours[date].coucher ? "Mettre à jour" : "Valider"))
-  ];
-
-  if (state.recupResult === date && recup.jours[date]){
-    const r = recup.jours[date];
-    const lit = minutesAuLit(r.coucher, r.lever);
-    const b = bilan(date);
-    const tol = 10;
-    const cls = b.ecart < -tol ? "debt" : "ok";
-    const big = b.ecart < -tol ? "Dette : " + fmtDur(-b.ecart) + " par nuit" : b.ecart > tol ? "En avance : " + fmtDur(b.ecart) + " par nuit" : "À l'équilibre";
-    nodes.push(el("section", { class:"result " + cls, role:"status" },
-      el("div", { class:"sm" }, "Validé · cette nuit " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + ")"),
-      el("div", { class:"big" }, big),
-      el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " au lit sur les 14 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + "), soit " + fmtDur(b.cumul, true) + " au total")));
-  }
-
-  nodes.push(el("h2", { class:"sec" }, "Sommeil"), sleepChart());
-  nodes.push(el("h2", { class:"sec" }, "Poids"), weightChart());
-  root.replaceChildren(...nodes);
-}
-
 /* sommeil : semaine par semaine, note au réveil dans la colonne ; dette calculée sur 14 jours */
-function sleepChart(){
+function sleepChart(rr){
   const days = windowDays("sOff");
   const base = baseLitMin();
   const all = Object.keys(recup.jours).filter(k => recup.jours[k].coucher).sort();
   const box = el("section", { class:"chart" });
   if (!all.length){ box.append(el("h3", {}, "Temps au lit"), el("p", { class:"empty" }, "Pas encore de nuit renseignée.")); return box; }
-  box.append(weekHeader("sOff", "Temps au lit", all[0] < days[0], days, renderRecup));
+  box.append(weekHeader("sOff", "Temps au lit", all[0] < days[0], days, rr));
   const b = bilan(days[6]);
   box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" }, b.nuits
     ? "Moyenne 14 jours : " + fmtDur(b.moy) + " · " + (b.ecart < -10 ? "dette de " + fmtDur(-b.ecart) + " par nuit" : b.ecart > 10 ? "avance de " + fmtDur(b.ecart) + " par nuit" : "à l'équilibre")
@@ -933,12 +899,12 @@ function sleepChart(){
 }
 
 /* pas : semaine par semaine */
-function stepsChart(){
+function stepsChart(rr){
   const all = Object.keys(recup.jours).filter(k => recup.jours[k].pas != null).sort();
   const box = el("section", { class:"chart" });
   if (!all.length){ box.append(el("h3", {}, "Pas par jour"), el("p", { class:"empty" }, "Note le soir les pas du jour (affichés sur ta montre) : ils apparaîtront ici.")); return box; }
   const days = windowDays("pOff");
-  box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, renderRepas));
+  box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, rr));
   const vals = days.map(k => recup.jours[k] && recup.jours[k].pas != null ? recup.jours[k].pas : null);
   const has = vals.filter(v => v != null);
   const moy = has.length ? Math.round(has.reduce((a, b) => a + b, 0) / has.length) : null;
@@ -967,7 +933,7 @@ function stepsChart(){
 }
 
 /* poids : fenêtre de 7 jours, flèches pour remonter semaine par semaine */
-function weightChart(){
+function weightChart(rr){
   const all = Object.keys(recup.jours).filter(k => recup.jours[k].poids != null).sort();
   const box = el("section", { class:"chart" });
   if (!all.length){ box.append(el("h3", {}, "Poids du matin"), el("p", { class:"empty" }, "Renseigne ton poids le matin : le graphique de la semaine apparaîtra ici.")); return box; }
@@ -981,7 +947,17 @@ function weightChart(){
   const olderExists = all[0] < days[0];
 
   const period = fmtDay(new Date(days[0] + "T12:00:00")) + " – " + fmtDay(new Date(days[6] + "T12:00:00"));
-  box.append(weekHeader("wOff", "Poids du matin", olderExists, days, renderRecup));
+  box.append(weekHeader("wOff", "Poids du matin", olderExists, days, rr));
+  // écart avec il y a 7 jours, et alerte au-delà de +0,5 kg
+  const lastW = all.filter(k => k <= days[6]).pop();
+  const d7 = lastW ? poidsDelta7(lastW) : null;
+  if (d7){
+    const nj = joursAlerte(lastW);
+    box.append(el("p", { class:"delta7" + (d7.delta > 0.5 ? " warn" : "") },
+      el("b", { class:"num" }, (d7.delta >= 0 ? "+" : "−") + fr(Math.abs(r1(d7.delta))) + " kg"),
+      " par rapport à il y a " + d7.back + " jours (" + fr(d7.past) + " → " + fr(d7.now) + " kg)"));
+    if (d7.delta > 0.5) box.append(el("p", { class:"alert" }, "Plus de 0,5 kg pris en 7 jours" + (nj > 1 ? ", depuis " + nj + " jours de suite" : "") + ". Peut-être de l'eau : regarde si ça se maintient."));
+  }
   box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" },
     m != null ? "Moyenne " + fr(r1(m)) + " kg" + (mp != null ? " · " + (m - mp >= 0 ? "+" : "−") + fr(Math.abs(r1(m - mp))) + " kg vs semaine d'avant" : "") : "Pas de pesée sur cette période"));
 
@@ -1054,65 +1030,170 @@ const prevuJour = () => nutri().repas.reduce((s, m) => s + m.kcal, 0);
 const kcal = n => Math.round(n).toLocaleString("fr-FR");
 const signed = n => (n >= 0 ? "+" : "−") + kcal(Math.abs(n));
 
-function pasCard(date){
+/* ---------- suivi : ce qu'il faut renseigner, puis les graphiques ---------- */
+const MENSU = [["cou", "Cou"], ["epaules", "Épaules"], ["poitrine", "Poitrine"], ["brasG", "Bras gauche"], ["brasD", "Bras droit"],
+  ["taille", "Taille (nombril)"], ["hanches", "Hanches"], ["cuisseG", "Cuisse gauche"], ["cuisseD", "Cuisse droite"]];
+const mensuDates = () => Object.keys(recup.mensu || {}).sort();
+function mensuDue(){
+  const d = mensuDates();
+  if (!d.length) return { due:true, first:true };
+  const last = d[d.length - 1];
+  const days = Math.round((new Date(isoDate(new Date()) + "T12:00:00") - new Date(last + "T12:00:00")) / 864e5);
+  return { due: days >= 28, days, last };
+}
+/* poids du jour comparé à la pesée d'il y a 7 jours (à 2 jours près si ce jour-là manque) */
+function poidsDelta7(iso){
+  const w = k => recup.jours[k] && recup.jours[k].poids != null ? recup.jours[k].poids : null;
+  const now = w(iso);
+  if (now == null) return null;
+  for (const back of [7, 8, 6, 9, 5]){ const v = w(addDays(iso, -back)); if (v != null) return { now, past:v, delta: now - v, back }; }
+  return null;
+}
+function joursAlerte(iso){
+  let n = 0, d = iso;
+  while (n < 90){ const x = poidsDelta7(d); if (!x || x.delta <= 0.5) break; n++; d = addDays(d, -1); }
+  return n;
+}
+const ARROW = (path) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+
+function renderSuivi(){
+  const root = $("#view-suivi");
   const today = isoDate(new Date());
+  const date = state.sDate || today;
   const j = recup.jours[date] || {};
+  if (state.recupNote == null || state.recupDateShown !== date){ state.recupNote = j.note || null; state.recupDateShown = date; }
+
+  const nav = (dir, label, disabled, path) => {
+    const b = el("button", { class:"wnav", "aria-label":label, disabled: disabled || null,
+      onclick: () => { state.sDate = addDays(date, dir); state.recupResult = null; renderSuivi(); } });
+    b.innerHTML = ARROW(path); return b;
+  };
+  const dLabel = date === today ? "Aujourd'hui" : date === addDays(today, -1) ? "Hier" : new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
+
+  /* --- matin : nuit et poids --- */
+  const cIn = el("input", { type:"time", value: j.coucher || lastValue("coucher") || "23:00", "aria-label":"Heure de coucher" });
+  const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
+  const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
+  if (j.poids != null) pIn.value = fr(j.poids);
+  const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
+    "aria-pressed": String(state.recupNote === n),
+    onclick: () => { state.recupNote = n; notes.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i + 1 === n))); }
+  }, el("b", {}, String(n)), el("span", {}, lab))));
+  const matinResult = el("div");
+  const valider = () => {
+    if (!cIn.value || !lIn.value){ toast("Renseigne l'heure de coucher et de lever"); return; }
+    if (!state.recupNote){ toast("Choisis une note de 1 à 5"); return; }
+    const poids = parseFloat(pIn.value.replace(",", "."));
+    recup.jours[date] = Object.assign({}, recup.jours[date], { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : null });
+    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+    btnMatin.textContent = "Mettre à jour"; state.recupResult = date;
+    showMatinResult(); renderSuiviCharts(date);
+  };
+  const showMatinResult = () => {
+    const r = recup.jours[date];
+    if (!r || !r.coucher) return;
+    const lit = minutesAuLit(r.coucher, r.lever);
+    const b = bilan(date);
+    const cls = b.ecart < -10 ? "debt" : "ok";
+    const big = b.ecart < -10 ? "Dette : " + fmtDur(-b.ecart) + " par nuit" : b.ecart > 10 ? "En avance : " + fmtDur(b.ecart) + " par nuit" : "À l'équilibre";
+    const d7 = poidsDelta7(date);
+    matinResult.replaceChildren(el("section", { class:"result " + cls, role:"status" },
+      el("div", { class:"sm" }, "Validé · " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + ")"),
+      el("div", { class:"big" }, big),
+      el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " sur 14 jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + ")"
+        + (d7 ? " · poids " + (d7.delta >= 0 ? "+" : "−") + fr(Math.abs(r1(d7.delta))) + " kg vs il y a 7 jours" : ""))));
+  };
+  const btnMatin = el("button", { class:"btn primary", onclick: valider }, j.coucher ? "Mettre à jour" : "Valider");
+
+  /* --- soir : repas et pas --- */
+  const n = nutri();
+  const meals = el("div", { class:"meals" }, ...n.repas.map(m => {
+    const b = el("button", { class:"meal", "aria-pressed": String(!!(repas.jours[date] || {})[m.id]),
+      onclick: () => {
+        const r = repas.jours[date] = Object.assign({}, repas.jours[date]);
+        r[m.id] = !r[m.id];
+        store.set(K_REPAS, repas);
+        b.setAttribute("aria-pressed", String(r[m.id]));
+        renderSuiviCharts(date);
+      } }, el("span", { class:"mcheck" }), el("span", { class:"mtxt" }, el("b", {}, m.nom), m.detail ? el("span", {}, m.detail) : null), el("span", { class:"mk num" }, kcal(m.kcal)));
+    return b;
+  }));
+  const toutPris = el("button", { class:"btn", onclick: () => {
+    const r = repas.jours[date] = {}; n.repas.forEach(m => r[m.id] = true); store.set(K_REPAS, repas);
+    meals.querySelectorAll(".meal").forEach(b => b.setAttribute("aria-pressed", "true"));
+    renderSuiviCharts(date);
+  } }, "Tout pris");
   const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas", "aria-label":"Pas du jour" });
   if (j.pas != null) sIn.value = String(j.pas);
-  const save_ = () => {
+  const btnPas = el("button", { class:"btn", onclick: () => {
     const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
     if (!isFinite(pas)){ toast("Entre un nombre de pas"); return; }
     recup.jours[date] = Object.assign({}, recup.jours[date], { pas });
     if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
-    toast(pas.toLocaleString("fr-FR") + " pas enregistrés");
-    renderRepas();
-  };
-  return el("section", { class:"form", style:"margin-top:12px" },
-    el("div", { class:"f-field" }, el("label", {}, (date === today ? "Pas d'aujourd'hui" : "Pas de ce jour") + " (sur ta montre, le soir)"), sIn),
-    el("button", { class:"btn", onclick: save_ }, j.pas != null ? "Mettre à jour les pas" : "Enregistrer les pas"));
+    toast(pas.toLocaleString("fr-FR") + " pas enregistrés"); btnPas.textContent = "Mettre à jour les pas";
+    renderSuiviCharts(date);
+  } }, j.pas != null ? "Mettre à jour les pas" : "Enregistrer les pas");
+
+  /* --- mensurations : bouton qui change d'aspect toutes les 4 semaines --- */
+  const md = mensuDue();
+  const mBtn = el("button", { class:"mensu-btn" + (md.due ? " due" : ""), onclick: () => openMensu() },
+    el("span", { class:"mtxt" }, el("b", {}, "Renseigner les mensurations"),
+      el("span", {}, md.first ? "Première prise à faire" : md.due ? "Dernière prise il y a " + md.days + " jours : c'est le moment" : (md.days === 0 ? "Prises aujourd'hui" : "Dernière prise il y a " + md.days + " jour" + (md.days > 1 ? "s" : "")) + " · prochaine dans " + (28 - md.days) + " jours")),
+    md.due ? el("span", { class:"badge" }, "À faire") : null);
+
+  root.replaceChildren(
+    el("div", { class:"rc-head" }, el("h1", {}, "Suivi")),
+    el("div", { class:"whead", style:"margin-top:6px" }, nav(-1, "Jour précédent", false, "M15 18l-6-6 6-6"),
+      el("div", { class:"wt" }, el("h3", {}, dLabel)), nav(1, "Jour suivant", date >= today, "M9 18l6-6-6-6")),
+    el("h2", { class:"sec" }, "À renseigner"),
+    el("section", { class:"form" },
+      el("h3", { class:"fh" }, "Le matin"),
+      el("div", { class:"f-row" },
+        el("div", { class:"f-field" }, el("label", {}, "Couché à"), cIn),
+        el("div", { class:"f-field" }, el("label", {}, "Levé à"), lIn)),
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-field" }, el("label", {}, "Comment tu te sens au réveil ? (3 = normal)"), notes),
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-field" }, el("label", {}, "Poids à jeun"), pIn),
+      btnMatin, matinResult),
+    el("section", { class:"form" },
+      el("h3", { class:"fh" }, "Le soir"),
+      el("label", { class:"flab" }, "Repas pris (un repas coché compte en entier)"),
+      meals, toutPris,
+      el("div", { class:"f-gap" }),
+      el("div", { class:"f-field" }, el("label", {}, "Pas du jour (sur ta montre)"), sIn),
+      btnPas),
+    mBtn,
+    el("h2", { class:"sec", style:"margin-top:28px" }, "Suivi"),
+    el("div", { id:"suivi-charts" })
+  );
+  if (state.recupResult === date) showMatinResult();
+  renderSuiviCharts(date);
 }
-function renderRepas(){
-  const root = $("#view-repas");
+
+function renderSuiviCharts(date){
+  const box = $("#suivi-charts");
+  if (!box) return;
+  const rr = () => renderSuiviCharts(date);
+  box.replaceChildren(
+    el("h3", { class:"subsec" }, "Sommeil"), sleepChart(rr),
+    el("h3", { class:"subsec" }, "Poids"), weightChart(rr),
+    el("h3", { class:"subsec" }, "Calories"), ...nutritionBlock(date),
+    el("h3", { class:"subsec" }, "Pas"), stepsChart(rr),
+    el("h3", { class:"subsec" }, "Mensurations"), mensuSummary());
+}
+
+function nutritionBlock(date){
   const today = isoDate(new Date());
-  const date = state.mDate || today;
   const n = nutri();
-  const j = repas.jours[date] || {};
-  const save_ = () => { store.set(K_REPAS, repas); renderRepas(); };
-  const toggle = id => { const r = repas.jours[date] = Object.assign({}, repas.jours[date]); r[id] = !r[id]; save_(); };
-
-  const mk = (dir, label, disabled, path) => {
-    const b = el("button", { class:"wnav", "aria-label":label, disabled: disabled || null, onclick: () => { state.mDate = addDays(date, dir); renderRepas(); } });
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
-    return b;
-  };
-  const dLabel = date === today ? "Aujourd'hui" : date === addDays(today, -1) ? "Hier" : new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
-
-  const meals = el("div", { class:"meals" }, ...n.repas.map(m => el("button", {
-    class:"meal", "aria-pressed": String(!!j[m.id]), onclick: () => toggle(m.id)
-  }, el("span", { class:"mcheck" }), el("span", { class:"mtxt" }, el("b", {}, m.nom), m.detail ? el("span", {}, m.detail) : null), el("span", { class:"mk num" }, kcal(m.kcal)))));
-
-  const nodes = [
-    el("div", { class:"rc-head" }, el("h1", {}, "Repas"), el("p", {}, "À remplir le soir : repas pris et pas du jour. Un repas coché compte en entier.")),
-    el("div", { class:"whead", style:"margin-top:10px" }, mk(-1, "Jour précédent", false, "M15 18l-6-6 6-6"),
-      el("div", { class:"wt" }, el("h3", {}, dLabel)), mk(1, "Jour suivant", date >= today, "M9 18l6-6-6-6")),
-    meals,
-    el("button", { class:"btn", onclick: () => { const r = repas.jours[date] = {}; n.repas.forEach(m => r[m.id] = true); save_(); } }, "Tout pris"),
-    pasCard(date)
-  ];
-
   const mt = maintien(date);
-  if (mt == null){
-    nodes.push(el("p", { class:"help" }, "Pour calculer ton maintien, renseigne ta taille et ta date de naissance dans Réglages."));
-    nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
-    root.replaceChildren(...nodes); return;
-  }
-  const eaten = mange(date) || 0;
-  nodes.push(el("section", { class:"result " + (eaten >= mt ? "ok" : "debt") },
+  if (mt == null) return [el("p", { class:"help" }, "Pour calculer ton maintien, renseigne ta taille et ta date de naissance dans Réglages.")];
+  const out = [];
+  const eaten = mange(date);
+  if (eaten != null) out.push(el("section", { class:"result " + (eaten >= mt ? "ok" : "debt") },
     el("div", { class:"sm" }, "Ce jour · maintien " + kcal(mt) + " kcal (" + fr(r1(poidsAu(date))) + " kg)"),
     el("div", { class:"big num" }, kcal(eaten) + " kcal"),
-    el("div", { class:"sm" }, (eaten >= mt ? "Surplus " : "Déficit ") + signed(eaten - mt) + " kcal · prévu " + kcal(prevuJour()) + " si tout est pris")));
-
-  // bilan sur les 7 derniers jours (jours renseignés seulement)
+    el("div", { class:"sm" }, (eaten >= mt ? "Surplus " : "Déficit ") + signed(eaten - mt) + " kcal · " + kcal(prevuJour()) + " si tout est pris")));
   const days = daysBack(date, 7).filter(k => k <= today);
   const rec = days.filter(k => repas.jours[k]);
   const sumM = rec.reduce((s, k) => s + mange(k), 0);
@@ -1129,10 +1210,8 @@ function renderRepas(){
       el("div", {}, el("span", {}, "Maintien"), el("b", { class:"num" }, kcal(sumT)))),
       el("p", { class:"bilan " + (bal >= 0 ? "pos" : "neg") }, (bal >= 0 ? "Surplus " : "Déficit ") + signed(bal) + " kcal", el("span", {}, " · " + signed(bal / rec.length) + " par jour")),
       el("p", { class:"sub" }, "Si tu avais tout pris : " + signed(balP) + " kcal (" + signed(balP / rec.length) + " par jour)"));
-    // graphique : apport par jour, trait = maintien
     const W = 340, H = 150, L = 34, R = 6, T = 10, B = 22;
-    const all7 = daysBack(date, 7);
-    const vals = all7.map(k => ({ k, m: mange(k), t: maintien(k) }));
+    const vals = daysBack(date, 7).map(k => ({ k, m: mange(k), t: maintien(k) }));
     const max = Math.max(prevuJour(), ...vals.map(v => v.t || 0)) * 1.1;
     const y = v => T + (H - T - B) * (1 - v / max);
     const bw = (W - L - R) / 7;
@@ -1149,10 +1228,60 @@ function renderRepas(){
     });
     box.append(svg, el("p", { class:"sub" }, "Barres : mangé (vert au-dessus du maintien, orange en dessous) · trait blanc : maintien du jour"));
   }
-  nodes.push(box);
-  nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
-  nodes.push(el("p", { class:"help" }, "Maintien = métabolisme de base (Mifflin-St Jeor, avec ton poids du jour) × " + fr(n.facteur) + ". C'est une estimation : si ton poids moyen ne bouge pas alors que l'appli annonce un surplus, ajuste le multiplicateur dans Réglages."));
-  root.replaceChildren(...nodes);
+  out.push(box, el("p", { class:"help" }, "Maintien = métabolisme de base (Mifflin-St Jeor, avec ton poids du jour) × " + fr(n.facteur) + ". Si ton poids moyen ne bouge pas alors que l'appli annonce un surplus, ajuste le multiplicateur dans Réglages."));
+  return out;
+}
+
+function mensuSummary(){
+  const ds = mensuDates();
+  const box = el("section", { class:"chart" });
+  if (!ds.length){ box.append(el("p", { class:"empty" }, "Pas encore de mensurations. Le bouton « Renseigner les mensurations » plus haut ouvre la page de saisie.")); return box; }
+  const last = recup.mensu[ds[ds.length - 1]], prev = ds.length > 1 ? recup.mensu[ds[ds.length - 2]] : null, first = recup.mensu[ds[0]];
+  const d = x => new Date(x + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"short", year:"2-digit" });
+  const dv = (a, b) => a != null && b != null ? ((a - b >= 0 ? "+" : "−") + fr(Math.abs(r1(a - b)))) : "–";
+  box.append(el("p", { class:"sub" }, "Dernière prise : " + d(ds[ds.length - 1]) + (prev ? " · précédente : " + d(ds[ds.length - 2]) : "") + (ds.length > 2 ? " · première : " + d(ds[0]) : "")));
+  const rows = MENSU.filter(([k]) => last[k] != null).map(([k, lab]) => el("div", { class:"mrow" },
+    el("span", {}, lab), el("b", { class:"num" }, fr(last[k]) + " cm"),
+    el("span", { class:"num" }, prev ? dv(last[k], prev[k]) : ""), el("span", { class:"num" }, ds.length > 2 ? dv(last[k], first[k]) : "")));
+  box.append(el("div", { class:"mrow mhead" }, el("span", {}, ""), el("span", {}, "Actuel"), el("span", {}, prev ? "vs préc." : ""), el("span", {}, ds.length > 2 ? "vs début" : "")), ...rows);
+  return box;
+}
+
+/* page à part pour saisir les mensurations */
+function openMensu(){
+  const today = isoDate(new Date());
+  const page = $("#mensu");
+  const draw = (date) => {
+    const ex = (recup.mensu || {})[date];
+    const ds = mensuDates(), lastD = ds.filter(x => x !== date).pop();
+    const ref = lastD ? recup.mensu[lastD] : {};
+    const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Date des mensurations", onchange: ev => { if (ev.target.value) draw(ev.target.value); } });
+    const inputs = {};
+    const grid = el("div", { class:"mgrid" }, ...MENSU.map(([k, lab]) => {
+      const i = el("input", { type:"text", inputmode:"decimal", placeholder: ref[k] != null ? fr(ref[k]) : "cm", "aria-label":lab + " en cm" });
+      if (ex && ex[k] != null) i.value = fr(ex[k]);
+      inputs[k] = i;
+      return el("div", { class:"f-field" }, el("label", {}, lab), i);
+    }));
+    const done = () => {
+      const v = {};
+      for (const [k] of MENSU){ const x = parseFloat(inputs[k].value.replace(",", ".")); if (isFinite(x)) v[k] = x; }
+      if (!Object.keys(v).length){ toast("Renseigne au moins une mesure"); return; }
+      recup.mensu = Object.assign({}, recup.mensu, { [date]: v });
+      if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+      page.hidden = true; document.body.style.overflow = "";
+      toast("Mensurations enregistrées"); renderSuivi();
+    };
+    page.replaceChildren(el("div", { class:"in" },
+      el("div", { class:"mtop" }, el("h1", {}, "Mensurations"), el("button", { class:"mini-x", "aria-label":"Fermer", onclick: () => { page.hidden = true; document.body.style.overflow = ""; } }, "Annuler")),
+      el("p", { class:"help", style:"margin:6px 0 12px" }, "Le matin, à jeun, ruban à plat sans serrer, toujours au même endroit. Bras et cuisses relâchés, au plus large. En cm."),
+      el("div", { class:"f-field" }, el("label", {}, "Date"), dIn),
+      el("div", { class:"f-gap" }),
+      grid,
+      el("button", { class:"btn primary", onclick: done }, ex ? "Mettre à jour" : "Terminer")));
+  };
+  draw(today);
+  page.hidden = false; page.scrollTop = 0; document.body.style.overflow = "hidden";
 }
 
 /* ---------- réglages ---------- */
@@ -1274,14 +1403,13 @@ function toast(msg){
 }
 function render(){
   renderHeader();
-  for (const t of ["seance", "volume", "repas", "recup", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
+  for (const t of ["seance", "volume", "suivi", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
   document.querySelectorAll("nav.tabs button").forEach(b => {
     if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   if (state.tab === "seance") renderSeance();
   if (state.tab === "volume") renderVolume();
-  if (state.tab === "repas") renderRepas();
-  if (state.tab === "recup") renderRecup();
+  if (state.tab === "suivi") renderSuivi();
   if (state.tab === "reglages") renderReglages();
 }
 $("#prev").addEventListener("click", () => { if (state.week > 1){ state.week--; render(); window.scrollTo(0, 0); } });
@@ -1290,8 +1418,7 @@ $("#weekinfo").addEventListener("click", () => { state.picker = !state.picker; r
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
   if (metro) return;
   state.tab = b.dataset.tab; state.picker = false;
-  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; state.sOff = 0; state.pOff = 0; }
-  if (state.tab === "repas"){ state.mDate = null; state.pOff = 0; }
+  if (state.tab === "suivi"){ state.sDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; state.sOff = 0; state.pOff = 0; }
   render(); window.scrollTo(0, 0);
 }));
 
