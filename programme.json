@@ -94,39 +94,12 @@
     "frontSquat": {
       "nom": "Front squat",
       "muscles": {},
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "I",
-          1,
-          "Pause en bas"
-        ],
-        [
-          "C",
-          2,
-          "Montée"
-        ]
-      ]
+      "tempo": "force"
     },
     "sdt": {
       "nom": "Soulevé de terre",
       "muscles": {},
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "E",
-          2,
-          "Descente"
-        ]
-      ]
+      "tempo": "force"
     },
     "dips": {
       "nom": "Dips lestés — programme russe",
@@ -136,49 +109,22 @@
         "triceps": 0.5,
         "deltAnt": 0.5
       },
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "I",
-          1,
-          "Pause en bas"
-        ],
-        [
-          "C",
-          2,
-          "Montée"
-        ]
-      ]
+      "tempo": "force"
     },
     "presse": {
       "nom": "Presse-écarté inclinée aux haltères (banc 30-45°), supination",
-      "consigne": "Mains toujours au-dessus des coudes, bras proches du corps ; descente 2-3 s. Volume ajusté aux dips pour 13-15 séries de pecs.",
+      "consigne": "Mains toujours au-dessus des coudes, bras proches du corps. Volume ajusté aux dips pour 13-15 séries de pecs.",
       "muscles": {
         "pecs": 1,
         "triceps": 0.5,
         "deltAnt": 0.5
       },
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "I",
-          1,
-          "Pause en bas"
-        ],
-        [
-          "C",
-          2,
-          "Montée"
-        ]
-      ]
+      "tempo": {
+        "descente": 2,
+        "bas": 0,
+        "montee": 1,
+        "haut": 1
+      }
     },
     "extCouche": {
       "nom": "Extension triceps couché aux haltères",
@@ -186,41 +132,24 @@
       "muscles": {
         "triceps": 1
       },
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "C",
-          2,
-          "Extension"
-        ]
-      ]
+      "tempo": {
+        "descente": 3,
+        "bas": 0,
+        "montee": "explosive",
+        "haut": 0
+      }
     },
     "curlSupi": {
       "nom": "Curl haltères assis en supination",
       "muscles": {
         "biceps": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "I",
-          1,
-          "Pause en haut"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "jmPress": {
       "nom": "JM press + élastique",
@@ -228,82 +157,48 @@
       "muscles": {
         "triceps": 1
       },
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "C",
-          2,
-          "Extension"
-        ]
-      ]
+      "tempo": {
+        "descente": 3,
+        "bas": 1,
+        "montee": "explosive",
+        "haut": 0
+      }
     },
     "preacher": {
       "nom": "Preacher curl en supination",
       "muscles": {
         "biceps": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "I",
-          1,
-          "Pause en haut"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "extOverhead": {
       "nom": "Extension triceps 1 bras au-dessus de la tête",
       "muscles": {
         "triceps": 1
       },
-      "tempo": [
-        [
-          "E",
-          3,
-          "Descente"
-        ],
-        [
-          "C",
-          2,
-          "Extension"
-        ]
-      ]
+      "tempo": {
+        "descente": 3,
+        "bas": 1,
+        "montee": "explosive",
+        "haut": 0
+      }
     },
     "hammer": {
       "nom": "Hammer curl haltères assis",
       "muscles": {
         "biceps": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "I",
-          1,
-          "Pause en haut"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "rowingSupi": {
       "nom": "Rowing barre buste penché en supination, coudes serrés",
@@ -312,23 +207,12 @@
         "dorsal": 1,
         "biceps": 0.5
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Tirage"
-        ],
-        [
-          "I",
-          1,
-          "Pause"
-        ],
-        [
-          "E",
-          2,
-          "Retour"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 1,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "tractions": {
       "nom": "Tractions lestées aux anneaux",
@@ -337,75 +221,42 @@
         "dorsal": 1,
         "biceps": 0.5
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Tirage"
-        ],
-        [
-          "I",
-          1,
-          "Pause"
-        ],
-        [
-          "E",
-          2,
-          "Retour"
-        ]
-      ]
+      "tempo": {
+        "montee": 1,
+        "haut": 0,
+        "descente": 1,
+        "bas": 0
+      }
     },
     "kelso": {
       "nom": "Kelso shrug à la barre (banc incliné ~45°)",
-      "consigne": "Bras tendus : seules les omoplates se rapprochent, pause 2 s. Sangles.",
+      "consigne": "Bras tendus : seules les omoplates se rapprochent. Sangles.",
       "muscles": {
         "trapSup": 1,
         "trapMoy": 1,
         "trapInf": 0.5
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Serrer"
-        ],
-        [
-          "I",
-          2,
-          "Pause"
-        ],
-        [
-          "E",
-          2,
-          "Relâcher"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 1,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "scapPullUps": {
       "nom": "Scap pull-ups lestés",
-      "consigne": "Bras tendus : épaules vers le bas et l'arrière, poitrine sortie, pause 2 s. Sangles.",
+      "consigne": "Bras tendus : épaules vers le bas et l'arrière, poitrine sortie. Sangles.",
       "muscles": {
         "trapInf": 1,
         "trapSup": 0.5,
         "trapMoy": 0.5
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Serrer"
-        ],
-        [
-          "I",
-          2,
-          "Pause"
-        ],
-        [
-          "E",
-          2,
-          "Relâcher"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 1,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "elevLat": {
       "nom": "Élévations latérales 1 bras, couché sur le côté (banc 45-60°)",
@@ -413,18 +264,12 @@
       "muscles": {
         "deltLat": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "elevFront": {
       "nom": "Élévations frontales haltères en pronation",
@@ -432,18 +277,12 @@
       "muscles": {
         "deltAnt": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     },
     "oiseau": {
       "nom": "Oiseau buste appuyé, haut du dos arrondi",
@@ -451,18 +290,12 @@
       "muscles": {
         "deltPost": 1
       },
-      "tempo": [
-        [
-          "C",
-          2,
-          "Montée"
-        ],
-        [
-          "E",
-          3,
-          "Descente"
-        ]
-      ]
+      "tempo": {
+        "montee": "explosive",
+        "haut": 0,
+        "descente": 2,
+        "bas": 0
+      }
     }
   },
   "prescriptions": {

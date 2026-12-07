@@ -122,7 +122,7 @@ header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 
 .go svg{width:18px;height:18px}
 .set.done .go{background:var(--done);border-color:var(--done);color:#0b1a12}
 .set.done input{border-color:rgba(140,196,162,.45)}
-textarea{width:100%;min-height:44px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:15px;line-height:1.4;margin-top:10px;display:block}
+textarea{width:100%;min-height:44px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:16px;line-height:1.4;margin-top:10px;display:block}
 textarea::placeholder{color:var(--ink-3)}
 .session-note{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:14px}
 .session-note h3{font-size:15px}
@@ -171,7 +171,8 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .form{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:12px;padding:14px}
 .f-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .f-field label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:5px}
-.f-field input{width:100%;height:46px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 11px;font-family:var(--font-num);font-size:17px}
+.f-field{min-width:0}
+.f-field input{width:100%;min-width:0;max-width:100%;display:block;height:46px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 11px;font-family:var(--font-num);font-size:17px}
 .f-gap{height:12px}
 .notes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .notes button{border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:8px 2px 7px;text-align:center}
@@ -191,6 +192,13 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .chart .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .chart svg{display:block;width:100%;height:auto;margin-top:8px}
 .chart .empty{font-size:13px;color:var(--ink-3);padding:14px 0}
+
+/* iPhone : les champs date/heure de Safari ont une largeur propre qui déborde ; on les remet dans le cadre */
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;min-width:0;line-height:44px;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{opacity:.5}
+.row input[type="date"],.row input[type="time"]{line-height:38px;text-align:right}
+.row input[type="date"]::-webkit-date-and-time-value,.row input[type="time"]::-webkit-date-and-time-value{text-align:right}
 
 /* -------- réglages -------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
@@ -242,7 +250,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
 <section id="metro" hidden aria-live="polite">
   <div class="in">
-    <div class="m-top"><span class="m-ex" id="m-ex"></span><span class="m-rep">Rep <b id="m-rep">–</b><span id="m-target"></span></span></div>
+    <div class="m-top"><span class="m-ex" id="m-ex"></span><span class="m-rep"><b id="m-time" class="num">0:00</b></span></div>
     <div class="m-phase cnt" id="m-phase">Prêt</div>
     <div class="m-beats" id="m-beats"></div>
     <div class="m-actions">
@@ -467,7 +475,23 @@ function renderPicker(){
 }
 
 /* ---------- séance ---------- */
-function tempoOf(exId){ return P.exercices[exId].tempo || [["E", 2, "Descente"], ["C", 2, "Montée"]]; }
+/* tempo affiché sur la carte (le métronome, lui, reste fixe à 60 BPM) */
+function tempoLine(exId){
+  const t = P.exercices[exId].tempo;
+  const box = el("div", { class:"tempo", "aria-label":"Tempo" });
+  if (!t) return box;
+  if (t === "force"){ box.append(el("span", {}, el("i", { class:"k-C" }), "Force : tempo libre, remontée explosive")); return box; }
+  const v = x => x === "explosive" ? "explosive" : fr(x) + " s";
+  const parts = [["descente", "Descente", "E"], ["bas", "En bas", "I"], ["montee", "Montée", "C"], ["haut", "En haut", "I"]];
+  // dans l'ordre du mouvement : les exercices qui partent en bas commencent par la montée
+  const order = Object.keys(t)[0] === "montee" ? [2, 3, 0, 1] : [0, 1, 2, 3];
+  for (const i of order){
+    const [k, lab, cls] = parts[i];
+    if (t[k] == null) continue;
+    box.append(el("span", {}, el("i", { class:"k-" + cls }), lab + " " + v(t[k])));
+  }
+  return box;
+}
 
 function renderSeance(){
   const root = $("#view-seance");
@@ -503,10 +527,7 @@ function renderExercise(item, w, sid){
   if (pr.effort) pills.append(el("span", { class:"pill" }, pr.effort));
   if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
   box.append(pills);
-  if (metroMode() === "phases"){
-    box.append(el("div", { class:"tempo", "aria-label":"Tempo" }, ...tempoOf(item.ex).map(([k, n, lab]) =>
-      el("span", {}, el("i", { class:"k-" + k }), lab + " " + n))));
-  }
+  box.append(tempoLine(item.ex));
   if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
   const cue = item.consigne || def.consigne;
   if (cue) box.append(el("p", { class:"cue" }, cue));
@@ -563,8 +584,6 @@ function renderSet(exId, nom, w, sid, i, pr, repsFixed){
     if (row.classList.contains("done")){ markDone(false); return; }
     startMetro({
       title: nom + " · série " + (i + 1),
-      tempo: tempoOf(exId),
-      target: reps.value || repsFixed || pr.r,
       onFinish: () => markDone(true)
     });
   });
@@ -578,13 +597,10 @@ function renderSet(exId, nom, w, sid, i, pr, repsFixed){
 }
 
 /* ---------- métronome ----------
-   60 BPM : un bip par seconde. En mode « phases », chaque répétition enchaîne les phases
-   du tempo de l'exercice (descente / pause / montée…), chacune avec son son.
-   La montée a une fenêtre de 2 temps : si elle est explosive, on attend en haut le son suivant.
-   En mode « simple » : 2 temps grave, 2 temps aigu, en boucle. */
-const SOUNDS = { E:[330, 0], I:[523, 0], C:[880, 0], cnt:[660, 0], A:[392, 0], B:[784, 0] };
+   Repère sonore fixe, le même pour tous les exercices : 60 BPM, 2 temps aigus puis 2 temps graves,
+   en boucle. Il ne suit pas le tempo de l'exercice. Décompte de 3 temps avant de commencer. */
+const SOUNDS = { hi:880, lo:392, cnt:660 };
 let audio = null, metro = null, wakeLock = null;
-function metroMode(){ return reglages.metroMode || "phases"; }
 function metroVol(){ return reglages.metroVol != null ? reglages.metroVol : 0.8; }
 function ensureAudio(){
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
@@ -597,79 +613,62 @@ function ensureAudio(){
   return audio;
 }
 function beep(t, kind, accent){
-  const freq = SOUNDS[kind][0];
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = kind === "cnt" ? "square" : "triangle";
-  o.frequency.setValueAtTime(freq, t);
-  const v = metroVol() * (accent ? 0.9 : 0.45) * (kind === "cnt" ? 0.5 : 1);
-  const dur = accent ? 0.12 : 0.06;
+  o.frequency.setValueAtTime(SOUNDS[kind], t);
+  const v = metroVol() * (accent ? 0.9 : 0.6) * (kind === "cnt" ? 0.5 : 1);
+  const dur = accent ? 0.11 : 0.07;
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(Math.max(0.0002, v), t + 0.004);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(audio.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
-function cycleOf(tempo){
-  if (metroMode() === "simple"){
-    return [{ kind:"A", label:"Temps 1-2", i:0, n:2 }, { kind:"A", label:"Temps 1-2", i:1, n:2 },
-            { kind:"B", label:"Temps 3-4", i:0, n:2 }, { kind:"B", label:"Temps 3-4", i:1, n:2 }];
-  }
-  const out = [];
-  for (const [k, n, lab] of tempo) for (let i = 0; i < n; i++) out.push({ kind:k, label:lab, i, n });
-  return out;
-}
 function startMetro(opts){
   const ctx = ensureAudio();
   if (!ctx){ toast("Son indisponible sur cet appareil"); opts.onFinish(); return; }
   stopMetro(false);
-  const cycle = cycleOf(opts.tempo);
   const COUNT = 3;
-  metro = { opts, cycle, k:0, next: ctx.currentTime + 0.15, queue:[], timer:null, raf:null };
+  metro = { opts, k:0, next: ctx.currentTime + 0.15, queue:[], timer:null, raf:null, t0: ctx.currentTime + 0.15 + COUNT };
   try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; }).catch(() => {}); } catch(e){}
   $("#m-ex").textContent = opts.title;
-  $("#m-target").textContent = opts.target ? " / " + opts.target : "";
-  $("#m-rep").textContent = "–";
-  setPhase("Prêt", "cnt", 0, COUNT);
+  $("#m-time").textContent = "0:00";
+  setBeat("Prêt", "cnt", -1, COUNT);
   $("#metro").hidden = false;
-  const step = 1; // 60 BPM
   const schedule = () => {
     while (metro && metro.next < ctx.currentTime + 0.15){
       const k = metro.k;
       let ev;
-      if (k < COUNT) ev = { t:metro.next, kind:"cnt", label: String(COUNT - k), i:k, n:COUNT, rep:0, accent: k === COUNT - 1 };
+      if (k < COUNT) ev = { t:metro.next, kind:"cnt", label:String(COUNT - k), i:k, n:COUNT, accent: k === COUNT - 1 };
       else {
-        const j = k - COUNT;
-        const b = metro.cycle[j % metro.cycle.length];
-        ev = { t:metro.next, kind:b.kind, label:b.label, i:b.i, n:b.n, rep: Math.floor(j / metro.cycle.length) + 1, accent: b.i === 0 };
+        const j = (k - COUNT) % 4;
+        ev = { t:metro.next, kind: j < 2 ? "hi" : "lo", label: j < 2 ? "1 · 2" : "3 · 4", i:j, n:4, accent: j === 0 || j === 2 };
       }
       beep(ev.t, ev.kind, ev.accent);
       metro.queue.push(ev);
-      metro.k++; metro.next += step;
+      metro.k++; metro.next += 1;
     }
   };
   const draw = () => {
     if (!metro) return;
     while (metro.queue.length && metro.queue[0].t <= ctx.currentTime + 0.01){
       const ev = metro.queue.shift();
-      if (ev.kind === "cnt") setPhase(ev.label, "cnt", ev.i, ev.n);
-      else {
-        const cls = metroMode() === "simple" ? (ev.kind === "A" ? "E" : "C") : ev.kind;
-        setPhase(ev.label, cls, ev.i, ev.n);
-        $("#m-rep").textContent = ev.rep;
-      }
+      setBeat(ev.label, ev.kind, ev.i, ev.n);
     }
+    const el_ = Math.max(0, Math.floor(ctx.currentTime - metro.t0));
+    $("#m-time").textContent = Math.floor(el_ / 60) + ":" + pad(el_ % 60);
     metro.raf = requestAnimationFrame(draw);
   };
   schedule();
   metro.timer = setInterval(schedule, 25);
   metro.raf = requestAnimationFrame(draw);
 }
-function setPhase(label, cls, i, n){
+function setBeat(label, kind, i, n){
   const ph = $("#m-phase");
   ph.textContent = label;
-  ph.className = "m-phase " + cls;
+  ph.className = "m-phase " + (kind === "hi" ? "C" : kind === "lo" ? "E" : "cnt");
   const beats = $("#m-beats");
-  beats.style.color = cls === "cnt" ? "var(--ink)" : cls === "E" ? "var(--ecc)" : cls === "I" ? "var(--iso)" : "var(--con)";
+  beats.style.color = kind === "hi" ? "var(--con)" : kind === "lo" ? "var(--ecc)" : "var(--ink)";
   beats.replaceChildren(...Array.from({ length:n }, (_, j) => el("i", { class: j <= i ? "on" : null })));
 }
 function stopMetro(finish){
@@ -928,14 +927,12 @@ function renderReglages(){
     onchange: ev => { if (ev.target.value){ reglages.baseLit = ev.target.value; store.set(K_REGLAGES, reglages); toast("Base de sommeil changée"); } } });
   base.value = reglages.baseLit || (P.recup && P.recup.baseLit) || "08:30";
 
-  const modeSeg = el("div", { class:"mini-seg", role:"group", "aria-label":"Mode du métronome" }, ...[["phases", "Phases"], ["simple", "Simple"]].map(([v, lab]) =>
-    el("button", { "aria-pressed": String(metroMode() === v), onclick: () => { reglages.metroMode = v; store.set(K_REGLAGES, reglages); renderReglages(); } }, lab)));
   const vol = el("input", { type:"range", min:"0.1", max:"1", step:"0.05", "aria-label":"Volume du métronome",
     oninput: ev => { reglages.metroVol = Number(ev.target.value); store.set(K_REGLAGES, reglages); } });
   vol.value = metroVol();
   const test = el("button", { class:"mini-seg", style:"padding:8px 12px;font-size:13px;color:var(--accent)", onclick: () => {
     const ctx = ensureAudio(); if (!ctx) return;
-    const t = ctx.currentTime + 0.05; ["E", "I", "C"].forEach((k, i) => beep(t + i * 0.5, k, true));
+    const t = ctx.currentTime + 0.05; ["hi", "hi", "lo", "lo"].forEach((k, i) => beep(t + i, k, i % 2 === 0));
   } }, "Tester les sons");
 
   const file = el("input", { type:"file", accept:"application/json,.json", hidden:true, onchange: importFile });
@@ -952,9 +949,8 @@ function renderReglages(){
       el("div", { class:"row" }, el("div", {}, el("label", {}, "Début (lundi de la S1)"), el("div", { class:"sub" }, "L'appli s'ouvre sur la semaine et la séance du jour")), date)),
     el("h2", { class:"sec" }, "Métronome · 60 BPM"),
     el("section", { class:"card" },
-      el("div", { class:"row" }, el("div", {}, el("label", {}, "Mode"), el("div", { class:"sub" }, "Phases : un son par phase du tempo · Simple : 2 temps + 2 temps")), modeSeg),
       el("div", { class:"row" }, el("label", {}, "Volume"), vol),
-      el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "Grave : descente · moyen : pause · aigu : montée")), test)),
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "2 temps aigus, puis 2 temps graves, en boucle")), test)),
     el("p", { class:"help" }, "Sur iPhone, monte le volume média. Le métronome garde l'écran allumé pendant la série."),
     el("h2", { class:"sec" }, "Sommeil"),
     el("section", { class:"card" },
