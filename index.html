@@ -191,7 +191,10 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .chart h3{font-size:14.5px;font-weight:500}
 .chart .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
 .chart svg{display:block;width:100%;height:auto;margin-top:8px}
-.chart button:disabled{opacity:.3}
+.whead{display:flex;align-items:center;gap:8px}
+.whead .wt{flex:1;text-align:center;min-width:0}
+.wnav{width:36px;height:36px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.wnav:disabled{opacity:.3}
 .chart .empty{font-size:13px;color:var(--ink-3);padding:14px 0}
 
 /* iPhone : les champs date/heure de Safari ont une largeur propre qui déborde ; on les remet dans le cadre */
@@ -200,6 +203,25 @@ input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date
 input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webkit-calendar-picker-indicator{opacity:.5}
 .row input[type="date"],.row input[type="time"]{line-height:38px;text-align:right}
 .row input[type="date"]::-webkit-date-and-time-value,.row input[type="time"]::-webkit-date-and-time-value{text-align:right}
+
+/* -------- repas -------- */
+.meals{display:grid;gap:8px;margin-top:12px}
+.meal{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.meal .mcheck{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line-2);flex:none;display:grid;place-items:center}
+.meal[aria-pressed="true"]{border-color:rgba(140,196,162,.55);background:rgba(140,196,162,.08)}
+.meal[aria-pressed="true"] .mcheck{background:var(--done);border-color:var(--done)}
+.meal[aria-pressed="true"] .mcheck::after{content:"";width:10px;height:6px;border-left:2.4px solid #0b1a12;border-bottom:2.4px solid #0b1a12;transform:rotate(-45deg) translate(1px,-1px)}
+.meal .mtxt{flex:1;min-width:0}
+.meal .mtxt b{display:block;font-weight:600}
+.meal .mtxt span{font-size:12.5px;color:var(--ink-3)}
+.meal .mk{font-size:14px;color:var(--ink-2)}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.kgrid div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.kgrid span{display:block;font-size:11.5px;color:var(--ink-3)}
+.kgrid b{font-size:15px;font-weight:500}
+.bilan{font-size:18px;font-weight:600;margin-top:10px}
+.bilan span{font-size:13px;font-weight:400;color:var(--ink-2)}
+.bilan.pos{color:var(--done)} .bilan.neg{color:var(--warn)}
 
 /* -------- réglages -------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
@@ -219,7 +241,7 @@ input[type="date"]::-webkit-calendar-picker-indicator,input[type="time"]::-webki
 
 /* -------- navigation -------- */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(14,13,12,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabs button{padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink-3)}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -245,6 +267,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 
   <main id="view-seance"></main>
   <main id="view-volume" hidden></main>
+  <main id="view-repas" hidden></main>
   <main id="view-recup" hidden></main>
   <main id="view-reglages" hidden></main>
 </div>
@@ -265,6 +288,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
   <div class="in">
     <button data-tab="seance" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Séance</button>
     <button data-tab="volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Volume</button>
+    <button data-tab="repas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.4-3.5 4-3.5 7v3H17"/></svg>Repas</button>
     <button data-tab="recup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Récup</button>
     <button data-tab="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </div>
@@ -281,6 +305,7 @@ const K_JOURNAL = "carapace.journal";
 const K_REGLAGES = "carapace.reglages";
 const K_PROG = "carapace.programme";
 const K_RECUP = "carapace.recup";
+const K_REPAS = "carapace.repas";
 
 const store = {
   get(k, fb){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } },
@@ -293,6 +318,8 @@ if (!journal || typeof journal !== "object" || !journal.seances) journal = { sea
 let reglages = store.get(K_REGLAGES, {});
 let recup = store.get(K_RECUP, { jours:{} });
 if (!recup || !recup.jours) recup = { jours:{} };
+let repas = store.get(K_REPAS, { jours:{} });
+if (!repas || !repas.jours) repas = { jours:{} };
 const state = { week:1, sid:"A", tab:"seance", picker:false, recupDate:null, recupNote:null, recupResult:null };
 
 const $ = s => document.querySelector(s);
@@ -431,7 +458,7 @@ function lastTime(exId, week, sid){
 function renderHeader(){
   const w = state.week;
   const top = $("#top");
-  top.hidden = state.tab === "recup" || state.tab === "reglages";
+  top.hidden = state.tab === "recup" || state.tab === "reglages" || state.tab === "repas";
   $("#w-label").textContent = "Semaine " + w + (w === P.semaines ? " · allégée" : "");
   const mon = mondayOf(w), sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   $("#w-dates").textContent = fmtDay(mon) + " – " + fmtDay(sun);
@@ -749,25 +776,49 @@ function daysBack(endIso, n){
   for (let i = n - 1; i >= 0; i--){ const x = new Date(d); x.setDate(d.getDate() - i); out.push(isoDate(x)); }
   return out;
 }
+function addDays(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDate(d); }
+/* dette de sommeil : moyenne des 14 dernières nuits renseignées, comparée à la base */
 function bilan(endIso){
   const base = baseLitMin();
   let sum = 0, nuits = 0;
-  for (const k of daysBack(endIso, 7)){
+  for (const k of daysBack(endIso, 14)){
     const j = recup.jours[k];
-    if (j && j.coucher && j.lever){ sum += minutesAuLit(j.coucher, j.lever) - base; nuits++; }
+    if (j && j.coucher && j.lever){ sum += minutesAuLit(j.coucher, j.lever); nuits++; }
   }
-  return { sum, nuits };
+  const moy = nuits ? sum / nuits : null;
+  return { moy, ecart: moy != null ? moy - base : 0, cumul: moy != null ? (moy - base) * nuits : 0, nuits };
 }
 function lastValue(field){
   const keys = Object.keys(recup.jours).sort();
   for (let i = keys.length - 1; i >= 0; i--){ const v = recup.jours[keys[i]][field]; if (v != null && v !== "") return v; }
   return null;
 }
+/* en-tête d'un graphique à la semaine : ‹ période › */
+function weekHeader(offKey, title, olderExists, days, rerender){
+  const off = state[offKey] || 0;
+  const mk = (dir, label, disabled, path) => {
+    const b = el("button", { class:"wnav", "aria-label":label, disabled: disabled || null,
+      onclick: () => { state[offKey] = Math.max(0, off + dir); rerender(); } });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+    return b;
+  };
+  const period = fmtDay(new Date(days[0] + "T12:00:00")) + " – " + fmtDay(new Date(days[6] + "T12:00:00"));
+  return el("div", { class:"whead" },
+    mk(1, "Semaine précédente", !olderExists, "M15 18l-6-6 6-6"),
+    el("div", { class:"wt" }, el("h3", {}, title), el("p", { class:"sub" }, off === 0 ? "7 derniers jours · " + period : period)),
+    mk(-1, "Semaine suivante", off === 0, "M9 18l6-6-6-6"));
+}
+function windowDays(offKey, endIso){
+  return daysBack(addDays(endIso || isoDate(new Date()), -7 * (state[offKey] || 0)), 7);
+}
+const dayLabel = k => { const d = new Date(k + "T12:00:00"); return d.toLocaleDateString("fr-FR", { weekday:"short" }).slice(0, 3) + " " + d.getDate(); };
+
 function renderRecup(){
   const root = $("#view-recup");
   const today = isoDate(new Date());
   const date = state.recupDate || today;
   const j = recup.jours[date] || {};
+  const hier = addDays(date, -1);
   if (state.recupNote == null || state.recupDateShown !== date){ state.recupNote = j.note || null; state.recupDateShown = date; }
 
   const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Jour",
@@ -776,6 +827,9 @@ function renderRecup(){
   const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
   const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
   if (j.poids != null) pIn.value = fr(j.poids);
+  const jh = recup.jours[hier] || {};
+  const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas", "aria-label":"Pas de la veille" });
+  if (jh.pas != null) sIn.value = String(jh.pas);
 
   const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
     "aria-pressed": String(state.recupNote === n),
@@ -786,16 +840,17 @@ function renderRecup(){
     if (!cIn.value || !lIn.value){ toast("Renseigne l'heure de coucher et de lever"); return; }
     if (!state.recupNote){ toast("Choisis une note de 1 à 5"); return; }
     const poids = parseFloat(pIn.value.replace(",", "."));
-    recup.jours[date] = { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : (j.poids != null ? j.poids : null) };
-    if (!isFinite(poids) && pIn.value.trim() === "") recup.jours[date].poids = null;
-    const ok = store.set(K_RECUP, recup);
-    if (!ok){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+    recup.jours[date] = Object.assign({}, recup.jours[date], { coucher:cIn.value, lever:lIn.value, note:state.recupNote, poids: isFinite(poids) ? poids : null });
+    const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
+    if (isFinite(pas)) recup.jours[hier] = Object.assign({}, recup.jours[hier], { pas });
+    else if (recup.jours[hier] && sIn.value.trim() === "") delete recup.jours[hier].pas;
+    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
     state.recupResult = date;
     renderRecup();
   };
 
   const nodes = [
-    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil et poids du matin. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
+    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil, poids et pas. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
     el("section", { class:"form" },
       el("div", { class:"f-field" }, el("label", {}, "Nuit se terminant le"), dIn),
       el("div", { class:"f-gap" }),
@@ -805,64 +860,105 @@ function renderRecup(){
       el("div", { class:"f-gap" }),
       el("div", { class:"f-field" }, el("label", {}, "Comment tu te sens au réveil ? (3 = normal)"), notes),
       el("div", { class:"f-gap" }),
-      el("div", { class:"f-field" }, el("label", {}, "Poids à jeun (facultatif)"), pIn),
-      el("button", { class:"btn primary", onclick: valider }, recup.jours[date] ? "Mettre à jour" : "Valider"))
+      el("div", { class:"f-row" },
+        el("div", { class:"f-field" }, el("label", {}, "Poids à jeun"), pIn),
+        el("div", { class:"f-field" }, el("label", {}, "Pas d'hier"), sIn)),
+      el("button", { class:"btn primary", onclick: valider }, recup.jours[date] && recup.jours[date].coucher ? "Mettre à jour" : "Valider"))
   ];
 
   if (state.recupResult === date && recup.jours[date]){
     const r = recup.jours[date];
     const lit = minutesAuLit(r.coucher, r.lever);
     const b = bilan(date);
-    const tol = 15;
-    const cls = b.sum < -tol ? "debt" : "ok";
-    const big = b.sum < -tol ? "Dette : " + fmtDur(-b.sum) : b.sum > tol ? "En avance : " + fmtDur(b.sum) : "À l'équilibre";
+    const tol = 10;
+    const cls = b.ecart < -tol ? "debt" : "ok";
+    const big = b.ecart < -tol ? "Dette : " + fmtDur(-b.ecart) + " par nuit" : b.ecart > tol ? "En avance : " + fmtDur(b.ecart) + " par nuit" : "À l'équilibre";
     nodes.push(el("section", { class:"result " + cls, role:"status" },
-      el("div", { class:"sm" }, "Validé · " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + " par rapport à la base)"),
+      el("div", { class:"sm" }, "Validé · cette nuit " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + ")"),
       el("div", { class:"big" }, big),
-      el("div", { class:"sm" }, "Sur les 7 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + " renseignée" + (b.nuits > 1 ? "s" : "") + ")")));
+      el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " au lit sur les 14 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + "), soit " + fmtDur(b.cumul, true) + " au total")));
   }
 
-  nodes.push(el("h2", { class:"sec" }, "Sommeil · 14 derniers jours"), sleepChart(date));
+  nodes.push(el("h2", { class:"sec" }, "Sommeil"), sleepChart());
   nodes.push(el("h2", { class:"sec" }, "Poids"), weightChart());
+  nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
   root.replaceChildren(...nodes);
 }
 
-function sleepChart(endIso){
-  const days = daysBack(endIso, 14);
+/* sommeil : semaine par semaine, note au réveil dans la colonne ; dette calculée sur 14 jours */
+function sleepChart(){
+  const days = windowDays("sOff");
   const base = baseLitMin();
+  const all = Object.keys(recup.jours).filter(k => recup.jours[k].coucher).sort();
+  const box = el("section", { class:"chart" });
+  if (!all.length){ box.append(el("h3", {}, "Temps au lit"), el("p", { class:"empty" }, "Pas encore de nuit renseignée.")); return box; }
+  box.append(weekHeader("sOff", "Temps au lit", all[0] < days[0], days, renderRecup));
+  const b = bilan(days[6]);
+  box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" }, b.nuits
+    ? "Moyenne 14 jours : " + fmtDur(b.moy) + " · " + (b.ecart < -10 ? "dette de " + fmtDur(-b.ecart) + " par nuit" : b.ecart > 10 ? "avance de " + fmtDur(b.ecart) + " par nuit" : "à l'équilibre")
+    : "Pas de nuit sur les 14 jours"));
   const vals = days.map(k => { const j = recup.jours[k]; return j && j.coucher && j.lever ? { k, m: minutesAuLit(j.coucher, j.lever), n: j.note } : { k, m:null }; });
   const has = vals.filter(v => v.m != null);
-  const box = el("section", { class:"chart" });
-  const b = bilan(endIso);
-  box.append(el("h3", {}, "Temps au lit par nuit"),
-    el("p", { class:"sub" }, has.length ? "Bilan 7 jours : " + (b.sum < -15 ? "dette de " + fmtDur(-b.sum) : b.sum > 15 ? "avance de " + fmtDur(b.sum) : "à l'équilibre") : "Pas encore de nuit renseignée."));
-  if (!has.length) return box;
-  const W = 340, H = 170, L = 26, R = 6, T = 14, B = 22;
+  const W = 340, H = 180, L = 26, R = 6, T = 10, B = 22;
   const maxM = Math.max(10 * 60, ...has.map(v => v.m));
-  const minM = Math.min(5 * 60, ...has.map(v => v.m));
+  const minM = 0;
   const y = m => T + (H - T - B) * (1 - (m - minM) / (maxM - minM));
-  const bw = (W - L - R) / days.length;
-  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Temps au lit sur 14 nuits, ligne de base " + fmtDur(base) });
-  for (let h = Math.ceil(minM / 60); h <= Math.floor(maxM / 60); h++){
-    if (h % 2) continue;
+  const bw = (W - L - R) / 7;
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Temps au lit par nuit sur 7 jours, base " + fmtDur(base) });
+  for (let h = 0; h <= Math.floor(maxM / 60); h += 2){
     svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(h * 60), y2:y(h * 60), stroke:"#2C2824", "stroke-width":1 }));
     const t = svgEl("text", { x:L - 5, y:y(h * 60) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = h + "h"; svg.append(t);
   }
   vals.forEach((v, i) => {
-    const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+    const x = L + i * bw + bw * 0.14, w = bw * 0.72;
     if (v.m != null){
-      const top = y(v.m), bot = y(minM);
-      svg.append(svgEl("rect", { x, y:top, width:w, height:Math.max(1, bot - top), rx:2, fill: v.m >= base ? "#8CC4A2" : "#E9965A" }));
-      if (v.n){ const t = svgEl("text", { x:x + w / 2, y:top - 3, "text-anchor":"middle", fill:"#ADA49A", "font-size":9, "font-family":"Fragment Mono, monospace" }); t.textContent = v.n; svg.append(t); }
+      const top = y(v.m), bot = y(0);
+      svg.append(svgEl("rect", { x, y:top, width:w, height:Math.max(1, bot - top), rx:3, fill: v.m >= base ? "#8CC4A2" : "#E9965A" }));
+      const dur = svgEl("text", { x:x + w / 2, y:top + 13, "text-anchor":"middle", fill:"#1A0F06", "font-size":9.5, "font-weight":600, "font-family":"Fragment Mono, monospace" });
+      dur.textContent = Math.floor(v.m / 60) + "h" + pad(v.m % 60); svg.append(dur);
+      if (v.n){
+        svg.append(svgEl("circle", { cx:x + w / 2, cy:bot - 14, r:9, fill:"#0E0D0C", opacity:.85 }));
+        const t = svgEl("text", { x:x + w / 2, y:bot - 10.5, "text-anchor":"middle", fill:"#F3EEE8", "font-size":10.5, "font-weight":700 }); t.textContent = v.n; svg.append(t);
+      }
     }
-    if (i % 2 === 1 || i === days.length - 1){
-      const d = new Date(v.k + "T12:00:00");
-      const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = d.getDate(); svg.append(t);
-    }
+    const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = dayLabel(v.k); svg.append(t);
   });
   svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(base), y2:y(base), stroke:"#F3EEE8", "stroke-width":1.2, "stroke-dasharray":"4 3" }));
-  const bl = svgEl("text", { x:W - R, y:y(base) - 4, "text-anchor":"end", fill:"#F3EEE8", "font-size":9.5 }); bl.textContent = "base " + fmtDur(base); svg.append(bl);
-  box.append(svg, el("p", { class:"sub" }, "Vert : base atteinte · orange : en dessous · chiffre : note au réveil"));
+  box.append(svg, el("p", { class:"sub" }, "Vert : base atteinte · orange : en dessous · pointillés : base · rond : note au réveil"));
+  return box;
+}
+
+/* pas : semaine par semaine */
+function stepsChart(){
+  const all = Object.keys(recup.jours).filter(k => recup.jours[k].pas != null).sort();
+  const box = el("section", { class:"chart" });
+  if (!all.length){ box.append(el("h3", {}, "Pas par jour"), el("p", { class:"empty" }, "Note chaque matin les pas de la veille (affichés sur ta montre) : ils apparaîtront ici.")); return box; }
+  const days = windowDays("pOff", addDays(isoDate(new Date()), -1));
+  box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, renderRecup));
+  const vals = days.map(k => recup.jours[k] && recup.jours[k].pas != null ? recup.jours[k].pas : null);
+  const has = vals.filter(v => v != null);
+  const moy = has.length ? Math.round(has.reduce((a, b) => a + b, 0) / has.length) : null;
+  box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" }, moy != null ? "Moyenne " + moy.toLocaleString("fr-FR") + " pas par jour" : "Pas de donnée sur cette période"));
+  if (!has.length) return box;
+  const W = 340, H = 160, L = 34, R = 6, T = 14, B = 22;
+  const max = Math.max(10000, ...has) * 1.08;
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const bw = (W - L - R) / 7;
+  const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Pas par jour sur 7 jours" });
+  const step = max > 20000 ? 10000 : 5000;
+  for (let v = 0; v <= max; v += step){
+    svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
+    const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = v / 1000 + "k"; svg.append(t);
+  }
+  vals.forEach((v, i) => {
+    const x = L + i * bw + bw * 0.14, w = bw * 0.72;
+    if (v != null){
+      svg.append(svgEl("rect", { x, y:y(v), width:w, height:Math.max(1, y(0) - y(v)), rx:3, fill:"#7FA7E8" }));
+      const t = svgEl("text", { x:x + w / 2, y:y(v) - 4, "text-anchor":"middle", fill:"#ADA49A", "font-size":9, "font-family":"Fragment Mono, monospace" }); t.textContent = (v / 1000).toFixed(1).replace(".", ","); svg.append(t);
+    }
+    const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = dayLabel(days[i]); svg.append(t);
+  });
+  box.append(svg, el("p", { class:"sub" }, "En milliers de pas"));
   return box;
 }
 
@@ -880,15 +976,8 @@ function weightChart(){
   const m = mean(days), mp = mean(prevDays);
   const olderExists = all[0] < days[0];
 
-  const nav = (dir, label, disabled) => el("button", { class:"arrow", "aria-label":label, disabled: disabled || null,
-    style:"width:34px;height:34px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2)",
-    onclick: () => { state.wOff = Math.max(0, off + dir); renderRecup(); } });
-  const left = nav(1, "Semaine précédente", !olderExists); left.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
-  const right = nav(-1, "Semaine suivante", off === 0); right.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
-  const d0 = new Date(days[0] + "T12:00:00"), d6 = new Date(days[6] + "T12:00:00");
-  const period = fmtDay(d0) + " – " + fmtDay(d6);
-  box.append(el("div", { style:"display:flex;align-items:center;gap:8px" }, left,
-    el("div", { style:"flex:1;text-align:center" }, el("h3", {}, off === 0 ? "7 derniers jours" : period), el("p", { class:"sub" }, off === 0 ? period : "")), right));
+  const period = fmtDay(new Date(days[0] + "T12:00:00")) + " – " + fmtDay(new Date(days[6] + "T12:00:00"));
+  box.append(weekHeader("wOff", "Poids du matin", olderExists, days, renderRecup));
   box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" },
     m != null ? "Moyenne " + fr(r1(m)) + " kg" + (mp != null ? " · " + (m - mp >= 0 ? "+" : "−") + fr(Math.abs(r1(m - mp))) + " kg vs semaine d'avant" : "") : "Pas de pesée sur cette période"));
 
@@ -927,7 +1016,139 @@ function weightChart(){
   return box;
 }
 
+/* ---------- repas : apport calorique et maintien ---------- */
+function nutri(){
+  const d = (P.nutrition || {});
+  const r = reglages.nutrition || {};
+  return {
+    facteur: r.facteur != null ? r.facteur : (d.facteur || 1.725),
+    taille: r.taille != null ? r.taille : null,
+    naissance: r.naissance || null,
+    repas: (d.repas || []).map(m => Object.assign({}, m, r.kcal && r.kcal[m.id] != null ? { kcal: r.kcal[m.id] } : {}))
+  };
+}
+function poidsAu(iso){
+  const keys = Object.keys(recup.jours).filter(k => k <= iso && recup.jours[k].poids != null).sort();
+  return keys.length ? recup.jours[keys[keys.length - 1]].poids : Number(maxis().poidsCorps);
+}
+/* Mifflin-St Jeor (homme) × multiplicateur d'activité fixe */
+function maintien(iso){
+  const n = nutri();
+  if (!n.taille || !n.naissance) return null;
+  const d = new Date(iso + "T12:00:00"), b = new Date(n.naissance + "T12:00:00");
+  let age = d.getFullYear() - b.getFullYear();
+  if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) age--;
+  const bmr = 10 * poidsAu(iso) + 6.25 * n.taille - 5 * age + 5;
+  return Math.round(bmr * n.facteur);
+}
+function mange(iso){
+  const j = repas.jours[iso];
+  if (!j) return null;
+  return nutri().repas.reduce((s, m) => s + (j[m.id] ? m.kcal : 0), 0);
+}
+const prevuJour = () => nutri().repas.reduce((s, m) => s + m.kcal, 0);
+const kcal = n => Math.round(n).toLocaleString("fr-FR");
+const signed = n => (n >= 0 ? "+" : "−") + kcal(Math.abs(n));
+
+function renderRepas(){
+  const root = $("#view-repas");
+  const today = isoDate(new Date());
+  const date = state.mDate || today;
+  const n = nutri();
+  const j = repas.jours[date] || {};
+  const save_ = () => { store.set(K_REPAS, repas); renderRepas(); };
+  const toggle = id => { const r = repas.jours[date] = Object.assign({}, repas.jours[date]); r[id] = !r[id]; save_(); };
+
+  const mk = (dir, label, disabled, path) => {
+    const b = el("button", { class:"wnav", "aria-label":label, disabled: disabled || null, onclick: () => { state.mDate = addDays(date, dir); renderRepas(); } });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
+    return b;
+  };
+  const dLabel = date === today ? "Aujourd'hui" : date === addDays(today, -1) ? "Hier" : new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
+
+  const meals = el("div", { class:"meals" }, ...n.repas.map(m => el("button", {
+    class:"meal", "aria-pressed": String(!!j[m.id]), onclick: () => toggle(m.id)
+  }, el("span", { class:"mcheck" }), el("span", { class:"mtxt" }, el("b", {}, m.nom), m.detail ? el("span", {}, m.detail) : null), el("span", { class:"mk num" }, kcal(m.kcal)))));
+
+  const nodes = [
+    el("div", { class:"rc-head" }, el("h1", {}, "Repas"), el("p", {}, "Coche les repas pris. Un repas coché compte en entier.")),
+    el("div", { class:"whead", style:"margin-top:10px" }, mk(-1, "Jour précédent", false, "M15 18l-6-6 6-6"),
+      el("div", { class:"wt" }, el("h3", {}, dLabel)), mk(1, "Jour suivant", date >= today, "M9 18l6-6-6-6")),
+    meals,
+    el("button", { class:"btn", onclick: () => { const r = repas.jours[date] = {}; n.repas.forEach(m => r[m.id] = true); save_(); } }, "Tout pris")
+  ];
+
+  const mt = maintien(date);
+  if (mt == null){
+    nodes.push(el("p", { class:"help" }, "Pour calculer ton maintien, renseigne ta taille et ta date de naissance dans Réglages."));
+    root.replaceChildren(...nodes); return;
+  }
+  const eaten = mange(date) || 0;
+  nodes.push(el("section", { class:"result " + (eaten >= mt ? "ok" : "debt") },
+    el("div", { class:"sm" }, "Ce jour · maintien " + kcal(mt) + " kcal (" + fr(r1(poidsAu(date))) + " kg)"),
+    el("div", { class:"big num" }, kcal(eaten) + " kcal"),
+    el("div", { class:"sm" }, (eaten >= mt ? "Surplus " : "Déficit ") + signed(eaten - mt) + " kcal · prévu " + kcal(prevuJour()) + " si tout est pris")));
+
+  // bilan sur les 7 derniers jours (jours renseignés seulement)
+  const days = daysBack(date, 7).filter(k => k <= today);
+  const rec = days.filter(k => repas.jours[k]);
+  const sumM = rec.reduce((s, k) => s + mange(k), 0);
+  const sumT = rec.reduce((s, k) => s + maintien(k), 0);
+  const sumP = rec.length * prevuJour();
+  const box = el("section", { class:"chart" });
+  box.append(el("h3", {}, "7 derniers jours"),
+    el("p", { class:"sub" }, rec.length + " jour" + (rec.length > 1 ? "s" : "") + " renseigné" + (rec.length > 1 ? "s" : "") + " sur 7"));
+  if (rec.length){
+    const bal = sumM - sumT, balP = sumP - sumT;
+    box.append(el("div", { class:"kgrid" },
+      el("div", {}, el("span", {}, "Mangé"), el("b", { class:"num" }, kcal(sumM))),
+      el("div", {}, el("span", {}, "Si tout pris"), el("b", { class:"num" }, kcal(sumP))),
+      el("div", {}, el("span", {}, "Maintien"), el("b", { class:"num" }, kcal(sumT)))),
+      el("p", { class:"bilan " + (bal >= 0 ? "pos" : "neg") }, (bal >= 0 ? "Surplus " : "Déficit ") + signed(bal) + " kcal", el("span", {}, " · " + signed(bal / rec.length) + " par jour")),
+      el("p", { class:"sub" }, "Si tu avais tout pris : " + signed(balP) + " kcal (" + signed(balP / rec.length) + " par jour)"));
+    // graphique : apport par jour, trait = maintien
+    const W = 340, H = 150, L = 34, R = 6, T = 10, B = 22;
+    const all7 = daysBack(date, 7);
+    const vals = all7.map(k => ({ k, m: mange(k), t: maintien(k) }));
+    const max = Math.max(prevuJour(), ...vals.map(v => v.t || 0)) * 1.1;
+    const y = v => T + (H - T - B) * (1 - v / max);
+    const bw = (W - L - R) / 7;
+    const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Apport par jour et maintien sur 7 jours" });
+    for (let v = 0; v <= max; v += 1000){
+      svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
+      const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = v / 1000 + "k"; svg.append(t);
+    }
+    vals.forEach((v, i) => {
+      const x = L + i * bw + bw * 0.14, w = bw * 0.72;
+      if (v.m != null) svg.append(svgEl("rect", { x, y:y(v.m), width:w, height:Math.max(1, y(0) - y(v.m)), rx:3, fill: v.m >= v.t ? "#8CC4A2" : "#E9965A" }));
+      if (v.t) svg.append(svgEl("line", { x1:x - 2, x2:x + w + 2, y1:y(v.t), y2:y(v.t), stroke:"#F3EEE8", "stroke-width":2 }));
+      const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = dayLabel(v.k); svg.append(t);
+    });
+    box.append(svg, el("p", { class:"sub" }, "Barres : mangé (vert au-dessus du maintien, orange en dessous) · trait blanc : maintien du jour"));
+  }
+  nodes.push(box);
+  nodes.push(el("p", { class:"help" }, "Maintien = métabolisme de base (Mifflin-St Jeor, avec ton poids du jour) × " + fr(n.facteur) + ". C'est une estimation : si ton poids moyen ne bouge pas alors que l'appli annonce un surplus, ajuste le multiplicateur dans Réglages."));
+  root.replaceChildren(...nodes);
+}
+
 /* ---------- réglages ---------- */
+function nutriCard(){
+  const n = nutri();
+  const setN = patch => { reglages.nutrition = Object.assign({}, reglages.nutrition, patch); store.set(K_REGLAGES, reglages); toast("Enregistré"); };
+  const num = (label, sub, val, onv, ph) => {
+    const i = el("input", { type:"text", inputmode:"decimal", placeholder: ph || "", "aria-label":label,
+      onchange: ev => { const v = parseFloat(ev.target.value.replace(",", ".")); if (isFinite(v)) onv(v); } });
+    if (val != null) i.value = fr(val);
+    return el("div", { class:"row" }, el("div", {}, el("label", {}, label), sub ? el("div", { class:"sub" }, sub) : null), i);
+  };
+  const birth = el("input", { type:"date", "aria-label":"Date de naissance", onchange: ev => { if (ev.target.value) setN({ naissance: ev.target.value }); } });
+  if (n.naissance) birth.value = n.naissance;
+  return el("section", { class:"card" },
+    num("Taille", "en cm", n.taille, v => setN({ taille:v }), "cm"),
+    el("div", { class:"row" }, el("label", {}, "Date de naissance"), birth),
+    num("Multiplicateur d'activité", "métabolisme de base × ce chiffre", n.facteur, v => setN({ facteur:v })),
+    ...n.repas.map(m => num(m.nom, "kcal par repas", m.kcal, v => setN({ kcal: Object.assign({}, (reglages.nutrition || {}).kcal, { [m.id]: v }) }))));
+}
 function renderReglages(){
   const root = $("#view-reglages");
   const m = maxis();
@@ -958,7 +1179,7 @@ function renderReglages(){
   } }, "Tester les sons");
 
   const file = el("input", { type:"file", accept:"application/json,.json", hidden:true, onchange: importFile });
-  const used = (() => { try { return Math.round(((localStorage.getItem(K_JOURNAL) || "").length + (localStorage.getItem(K_RECUP) || "").length) / 1024); } catch(e){ return 0; } })();
+  const used = (() => { try { return Math.round(((localStorage.getItem(K_JOURNAL) || "").length + (localStorage.getItem(K_RECUP) || "").length + (localStorage.getItem(K_REPAS) || "").length) / 1024); } catch(e){ return 0; } })();
   root.replaceChildren(
     el("h2", { class:"sec" }, "Maxis"),
     el("section", { class:"card" },
@@ -974,6 +1195,9 @@ function renderReglages(){
       el("div", { class:"row" }, el("label", {}, "Volume"), vol),
       el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "2 temps aigus, puis 2 temps graves, en boucle")), test)),
     el("p", { class:"help" }, "Sur iPhone, monte le volume média. Le métronome garde l'écran allumé pendant la série."),
+    el("h2", { class:"sec" }, "Repas et maintien"),
+    nutriCard(),
+    el("p", { class:"help" }, "Multiplicateur 1,725 : sport 6 fois par semaine, travail assis. Si ton poids ne bouge pas alors que l'appli annonce un surplus ou un déficit, ajuste-le par pas de 0,05."),
     el("h2", { class:"sec" }, "Sommeil"),
     el("section", { class:"card" },
       el("div", { class:"row" }, el("div", {}, el("label", {}, "Temps au lit visé"), el("div", { class:"sub" }, "Base de calcul de la dette")), base)),
@@ -981,12 +1205,12 @@ function renderReglages(){
     el("button", { class:"btn primary", onclick: exportData }, "Exporter mes données"),
     el("button", { class:"btn", onclick: () => file.click() }, "Importer une sauvegarde"),
     file,
-    el("p", { class:"help" }, "Tes séances, ton sommeil et ton poids restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
+    el("p", { class:"help" }, "Tes séances, tes repas, ton sommeil, ton poids et tes pas restent sur ce téléphone (" + used + " Ko), sans compte ni connexion. Exporte une sauvegarde de temps en temps et range-la dans Fichiers ou iCloud : c'est ta seule copie si tu supprimes l'appli de l'écran d'accueil."),
     el("p", { class:"help", style:"text-align:center;margin-top:22px" }, "ValProg · version " + VERSION)
   );
 }
 async function exportData(){
-  const data = { app:"valprog", exporte: new Date().toISOString(), journal, reglages, recup };
+  const data = { app:"valprog", exporte: new Date().toISOString(), journal, reglages, recup, repas };
   const name = "valprog-sauvegarde-" + isoDate(new Date()) + ".json";
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
   try {
@@ -1005,8 +1229,8 @@ function importFile(ev){
       const d = JSON.parse(rd.result);
       if (!d || !["carapace", "valprog"].includes(d.app) || !d.journal || !d.journal.seances) throw new Error("format");
       if (!confirm("Remplacer les données de ce téléphone par celles de la sauvegarde ?")) return;
-      journal = d.journal; reglages = d.reglages || {}; recup = d.recup && d.recup.jours ? d.recup : { jours:{} };
-      store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages); store.set(K_RECUP, recup);
+      journal = d.journal; reglages = d.reglages || {}; recup = d.recup && d.recup.jours ? d.recup : { jours:{} }; repas = d.repas && d.repas.jours ? d.repas : { jours:{} };
+      store.set(K_JOURNAL, journal); store.set(K_REGLAGES, reglages); store.set(K_RECUP, recup); store.set(K_REPAS, repas);
       toast("Sauvegarde importée"); render();
     } catch(e){ toast("Ce fichier n'est pas une sauvegarde ValProg"); }
   };
@@ -1024,12 +1248,13 @@ function toast(msg){
 }
 function render(){
   renderHeader();
-  for (const t of ["seance", "volume", "recup", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
+  for (const t of ["seance", "volume", "repas", "recup", "reglages"]) $("#view-" + t).hidden = state.tab !== t;
   document.querySelectorAll("nav.tabs button").forEach(b => {
     if (b.dataset.tab === state.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   if (state.tab === "seance") renderSeance();
   if (state.tab === "volume") renderVolume();
+  if (state.tab === "repas") renderRepas();
   if (state.tab === "recup") renderRecup();
   if (state.tab === "reglages") renderReglages();
 }
@@ -1039,7 +1264,8 @@ $("#weekinfo").addEventListener("click", () => { state.picker = !state.picker; r
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
   if (metro) return;
   state.tab = b.dataset.tab; state.picker = false;
-  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; }
+  if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; state.sOff = 0; state.pOff = 0; }
+  if (state.tab === "repas") state.mDate = null;
   render(); window.scrollTo(0, 0);
 }));
 

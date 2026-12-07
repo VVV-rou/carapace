@@ -980,5 +980,34 @@
   ],
   "recup": {
     "baseLit": "08:30"
+  },
+  "nutrition": {
+    "facteur": 1.725,
+    "repas": [
+      {
+        "id": "pdj",
+        "nom": "Petit-déjeuner",
+        "detail": "Shaker",
+        "kcal": 850
+      },
+      {
+        "id": "midi",
+        "nom": "Midi",
+        "detail": "2 burritos",
+        "kcal": 1200
+      },
+      {
+        "id": "gouter",
+        "nom": "Goûter",
+        "detail": "",
+        "kcal": 350
+      },
+      {
+        "id": "diner",
+        "nom": "Dîner",
+        "detail": "Pâtes, œufs, fromage",
+        "kcal": 1200
+      }
+    ]
   }
 }
