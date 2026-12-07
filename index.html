@@ -347,7 +347,13 @@ const pad = n => String(n).padStart(2, "0");
 const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 
 /* ---------- réglages ---------- */
-function maxis(){ return Object.assign({}, P.maxis, reglages.maxis || {}); }
+/* le poids du corps suit la dernière pesée du matin (onglet Récup), sinon la valeur des réglages */
+function maxis(){
+  const m = Object.assign({}, P.maxis, reglages.maxis || {});
+  const p = typeof lastValue === "function" ? lastValue("poids") : null;
+  if (p != null) m.poidsCorps = p;
+  return m;
+}
 function debut(){ return reglages.debut || P.debut; }
 function baseLitMin(){
   const s = reglages.baseLit || (P.recup && P.recup.baseLit) || "08:30";
@@ -1183,7 +1189,9 @@ function renderReglages(){
   root.replaceChildren(
     el("h2", { class:"sec" }, "Maxis"),
     el("section", { class:"card" },
-      numRow("poidsCorps", "Poids du corps", "pour le lest des dips"),
+      (lastValue("poids") != null
+        ? el("div", { class:"row" }, el("div", {}, el("label", {}, "Poids du corps"), el("div", { class:"sub" }, "Dernière pesée du matin, utilisée pour le lest des dips")), el("span", { class:"num", style:"font-size:16px" }, fr(lastValue("poids")) + " kg"))
+        : numRow("poidsCorps", "Poids du corps", "En attendant ta première pesée dans Récup")),
       numRow("frontSquat", "Front squat", "1RM en kg"),
       numRow("souleveDeTerre", "Soulevé de terre", "1RM en kg"),
       numRow("dipsLest", "Dips — lest max", "kg ajoutés sur 1 rep")),
