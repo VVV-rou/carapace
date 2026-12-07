@@ -832,16 +832,6 @@ function renderRecup(){
   const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
   const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
   if (j.poids != null) pIn.value = fr(j.poids);
-  const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas du jour", "aria-label":"Pas du jour" });
-  if (j.pas != null) sIn.value = String(j.pas);
-  const enregistrerPas = () => {
-    const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
-    if (!isFinite(pas)){ toast("Entre un nombre de pas"); return; }
-    recup.jours[date] = Object.assign({}, recup.jours[date], { pas });
-    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
-    toast(pas.toLocaleString("fr-FR") + " pas enregistrés");
-    renderRecup();
-  };
 
   const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
     "aria-pressed": String(state.recupNote === n),
@@ -859,7 +849,7 @@ function renderRecup(){
   };
 
   const nodes = [
-    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil, poids et pas. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
+    el("div", { class:"rc-head" }, el("h1", {}, "Récupération"), el("p", {}, "Sommeil et poids du matin. Base : " + fmtDur(baseLitMin()) + " au lit par nuit.")),
     el("section", { class:"form" },
       el("div", { class:"f-field" }, el("label", {}, "Nuit se terminant le"), dIn),
       el("div", { class:"f-gap" }),
@@ -886,13 +876,8 @@ function renderRecup(){
       el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " au lit sur les 14 derniers jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + "), soit " + fmtDur(b.cumul, true) + " au total")));
   }
 
-  const jourPas = date === today ? "Pas d'aujourd'hui" : "Pas du " + new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long" });
-  nodes.push(el("section", { class:"form" },
-    el("div", { class:"f-field" }, el("label", {}, jourPas + " (à remplir le soir)"), sIn),
-    el("button", { class:"btn", onclick: enregistrerPas }, j.pas != null ? "Mettre à jour les pas" : "Enregistrer les pas")));
   nodes.push(el("h2", { class:"sec" }, "Sommeil"), sleepChart());
   nodes.push(el("h2", { class:"sec" }, "Poids"), weightChart());
-  nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
   root.replaceChildren(...nodes);
 }
 
@@ -945,7 +930,7 @@ function stepsChart(){
   const box = el("section", { class:"chart" });
   if (!all.length){ box.append(el("h3", {}, "Pas par jour"), el("p", { class:"empty" }, "Note le soir les pas du jour (affichés sur ta montre) : ils apparaîtront ici.")); return box; }
   const days = windowDays("pOff");
-  box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, renderRecup));
+  box.append(weekHeader("pOff", "Pas par jour", all[0] < days[0], days, renderRepas));
   const vals = days.map(k => recup.jours[k] && recup.jours[k].pas != null ? recup.jours[k].pas : null);
   const has = vals.filter(v => v != null);
   const moy = has.length ? Math.round(has.reduce((a, b) => a + b, 0) / has.length) : null;
@@ -1061,6 +1046,23 @@ const prevuJour = () => nutri().repas.reduce((s, m) => s + m.kcal, 0);
 const kcal = n => Math.round(n).toLocaleString("fr-FR");
 const signed = n => (n >= 0 ? "+" : "−") + kcal(Math.abs(n));
 
+function pasCard(date){
+  const today = isoDate(new Date());
+  const j = recup.jours[date] || {};
+  const sIn = el("input", { type:"text", inputmode:"numeric", placeholder:"pas", "aria-label":"Pas du jour" });
+  if (j.pas != null) sIn.value = String(j.pas);
+  const save_ = () => {
+    const pas = parseInt(sIn.value.replace(/\D/g, ""), 10);
+    if (!isFinite(pas)){ toast("Entre un nombre de pas"); return; }
+    recup.jours[date] = Object.assign({}, recup.jours[date], { pas });
+    if (!store.set(K_RECUP, recup)){ toast("Impossible d'enregistrer : exporte une sauvegarde"); return; }
+    toast(pas.toLocaleString("fr-FR") + " pas enregistrés");
+    renderRepas();
+  };
+  return el("section", { class:"form", style:"margin-top:12px" },
+    el("div", { class:"f-field" }, el("label", {}, (date === today ? "Pas d'aujourd'hui" : "Pas de ce jour") + " (sur ta montre, le soir)"), sIn),
+    el("button", { class:"btn", onclick: save_ }, j.pas != null ? "Mettre à jour les pas" : "Enregistrer les pas"));
+}
 function renderRepas(){
   const root = $("#view-repas");
   const today = isoDate(new Date());
@@ -1082,16 +1084,18 @@ function renderRepas(){
   }, el("span", { class:"mcheck" }), el("span", { class:"mtxt" }, el("b", {}, m.nom), m.detail ? el("span", {}, m.detail) : null), el("span", { class:"mk num" }, kcal(m.kcal)))));
 
   const nodes = [
-    el("div", { class:"rc-head" }, el("h1", {}, "Repas"), el("p", {}, "Coche les repas pris. Un repas coché compte en entier.")),
+    el("div", { class:"rc-head" }, el("h1", {}, "Repas"), el("p", {}, "À remplir le soir : repas pris et pas du jour. Un repas coché compte en entier.")),
     el("div", { class:"whead", style:"margin-top:10px" }, mk(-1, "Jour précédent", false, "M15 18l-6-6 6-6"),
       el("div", { class:"wt" }, el("h3", {}, dLabel)), mk(1, "Jour suivant", date >= today, "M9 18l6-6-6-6")),
     meals,
-    el("button", { class:"btn", onclick: () => { const r = repas.jours[date] = {}; n.repas.forEach(m => r[m.id] = true); save_(); } }, "Tout pris")
+    el("button", { class:"btn", onclick: () => { const r = repas.jours[date] = {}; n.repas.forEach(m => r[m.id] = true); save_(); } }, "Tout pris"),
+    pasCard(date)
   ];
 
   const mt = maintien(date);
   if (mt == null){
     nodes.push(el("p", { class:"help" }, "Pour calculer ton maintien, renseigne ta taille et ta date de naissance dans Réglages."));
+    nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
     root.replaceChildren(...nodes); return;
   }
   const eaten = mange(date) || 0;
@@ -1138,6 +1142,7 @@ function renderRepas(){
     box.append(svg, el("p", { class:"sub" }, "Barres : mangé (vert au-dessus du maintien, orange en dessous) · trait blanc : maintien du jour"));
   }
   nodes.push(box);
+  nodes.push(el("h2", { class:"sec" }, "Pas"), stepsChart());
   nodes.push(el("p", { class:"help" }, "Maintien = métabolisme de base (Mifflin-St Jeor, avec ton poids du jour) × " + fr(n.facteur) + ". C'est une estimation : si ton poids moyen ne bouge pas alors que l'appli annonce un surplus, ajuste le multiplicateur dans Réglages."));
   root.replaceChildren(...nodes);
 }
@@ -1278,7 +1283,7 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("cl
   if (metro) return;
   state.tab = b.dataset.tab; state.picker = false;
   if (state.tab === "recup"){ state.recupDate = null; state.recupResult = null; state.recupNote = null; state.wOff = 0; state.sOff = 0; state.pOff = 0; }
-  if (state.tab === "repas") state.mDate = null;
+  if (state.tab === "repas"){ state.mDate = null; state.pOff = 0; }
   render(); window.scrollTo(0, 0);
 }));
 
