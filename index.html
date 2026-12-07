@@ -114,6 +114,7 @@ header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 
 .sets{margin-top:12px;display:grid;gap:6px}
 .set{display:grid;grid-template-columns:28px 1fr 1fr 48px;gap:6px;align-items:center}
 .set .n{font-size:12px;color:var(--ink-3);text-align:center}
+.set .n:not(:empty){white-space:nowrap}
 .field{position:relative}
 .field input{width:100%;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:0 38px 0 11px;font-family:var(--font-num);font-size:16px}
 .field input::placeholder{color:var(--ink-3)}
@@ -405,7 +406,7 @@ function prescription(item, week){
     const c = charge(pr.base, w.pct);
     return { s:w.s, r:String(w.r), pct:w.pct, kg:c.kg, label:c.label, compte: w.compte !== false, note:w.note, base:pr.base };
   }
-  return { s:item.s, r:item.r, effort:item.effort, compte:true };
+  return { s:item.s, r:item.r, effort:item.effort, compte:true, rp:item.restPause || 0 };
 }
 
 /* ---------- journal ---------- */
@@ -529,9 +530,10 @@ function renderSeance(){
   const w = state.week;
   const nodes = [];
   S.blocs.forEach((bloc, bi) => {
-    const kind = bloc.exercices.length === 3 ? "Tri-set" : bloc.exercices.length === 2 ? "Superset" : "Exercice";
+    const kind = (bloc.exercices.length === 3 ? "Tri-set" : bloc.exercices.length === 2 ? "Superset" : "Exercice")
+      + (bloc.entre === "enchaîné" ? " · enchaîné" : bloc.entre ? " · " + bloc.entre + " entre" : "");
     const head = el("div", { class:"bloc-head" }, el("span", {}, (bi + 1) + " · " + kind));
-    const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos);
+    const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos + (bloc.exercices.length > 1 ? " / tour" : ""));
     head.append(rest);
     const card = el("section", { class:"bloc" }, head);
     bloc.exercices.forEach(item => card.append(renderExercise(item, w, S.id)));
@@ -555,12 +557,14 @@ function renderExercise(item, w, sid){
   pills.append(el("span", { class:"pill main num" }, pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "")));
   if (pr.label) pills.append(el("span", { class:"pill load num" }, pr.label));
   if (pr.effort) pills.append(el("span", { class:"pill" }, pr.effort));
+  if (pr.rp) pills.append(el("span", { class:"pill main" }, pr.rp > 1 ? pr.rp + " dernières en rest-pause" : "dernière en rest-pause"));
   if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
   box.append(pills);
   box.append(tempoLine(item.ex));
   if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
   const cue = item.consigne || def.consigne;
   if (cue) box.append(el("p", { class:"cue" }, cue));
+  if (pr.rp) box.append(el("p", { class:"cue" }, P.restPause || "Rest-pause : série à l'échec, 15 à 30 s de pause, 2e série avec la même charge. Compte pour 2 séries."));
 
   const lt = lastTime(item.ex, w, sid);
   if (lt){
@@ -590,7 +594,8 @@ function renderSet(exId, nom, w, sid, i, pr, repsFixed){
   const kg = el("input", { type:"text", inputmode:"decimal", placeholder:kgPh, "aria-label":"Charge série " + (i + 1),
     oninput: ev => { setAt(w, sid, exId, i).kg = ev.target.value.replace(",", "."); save(); } });
   kg.value = s.kg != null && s.kg !== "" ? fr(s.kg) : "";
-  const reps = el("input", { type:"text", inputmode:"numeric", placeholder: repsFixed || pr.r, "aria-label":"Répétitions série " + (i + 1),
+  const isRp = i >= pr.s - (pr.rp || 0);
+  const reps = el("input", { type:"text", inputmode: isRp ? "text" : "numeric", placeholder: isRp ? "12+5" : (repsFixed || pr.r), "aria-label": isRp ? "Répétitions du rest-pause, les deux séries" : "Répétitions série " + (i + 1),
     oninput: ev => { setAt(w, sid, exId, i).reps = ev.target.value; save(); } });
   reps.value = s.reps || "";
   const markDone = done => {
@@ -619,7 +624,7 @@ function renderSet(exId, nom, w, sid, i, pr, repsFixed){
   });
   paintGo();
   row.append(
-    el("span", { class:"n num" }, String(i + 1)),
+    el("span", { class:"n num", title: i >= pr.s - (pr.rp || 0) ? "Rest-pause : note le total des 2 séries, ex. 12+5" : null }, i >= pr.s - (pr.rp || 0) ? "RP" : String(i + 1)),
     el("div", { class:"field" }, kg, el("span", { class:"u" }, pr.base === "dips" ? "lest" : "kg")),
     el("div", { class:"field" }, reps, el("span", { class:"u" }, "reps")),
     go);
@@ -723,10 +728,13 @@ function volume(week){
       const def = P.exercices[item.ex];
       const pr = prescription(item, week);
       if (!pr || !pr.compte) continue;
-      const nDone = e && e.ex[item.ex] ? e.ex[item.ex].sets.slice(0, pr.s).filter(s => s.done).length : 0;
+      const sets = e && e.ex[item.ex] ? e.ex[item.ex].sets.slice(0, pr.s) : [];
+      const rp = pr.rp || 0;
+      // une série en rest-pause compte pour 2
+      const nDone = sets.filter(s => s.done).length + sets.filter((s, i) => s.done && i >= pr.s - rp).length;
       for (const [m, c] of Object.entries(def.muscles)){
         if (!(m in plan)) continue;
-        plan[m] += pr.s * c;
+        plan[m] += (pr.s + rp) * c;
         done[m] += nDone * c;
       }
     }

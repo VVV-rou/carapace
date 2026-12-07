@@ -722,18 +722,21 @@
         },
         {
           "repos": "2 min",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "extCouche",
-              "s": 3,
+              "s": 2,
               "r": "15-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "curlSupi",
-              "s": 3,
+              "s": 2,
               "r": "15-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         },
@@ -761,12 +764,14 @@
         },
         {
           "repos": "90 s",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "elevLat",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "elevFront",
@@ -776,9 +781,10 @@
             },
             {
               "ex": "oiseau",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         }
@@ -809,33 +815,32 @@
         },
         {
           "repos": "2 min",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "jmPress",
-              "s": 3,
+              "s": 2,
               "r": "8-12",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "preacher",
-              "s": 3,
+              "s": 2,
               "r": "8-12",
-              "effort": "RIR 0-1"
-            }
-          ]
-        },
-        {
-          "repos": "2 min",
-          "exercices": [
-            {
-              "ex": "presse",
-              "presc": "presseB"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         },
         {
           "repos": "2-3 min",
+          "entre": "30 s à 1 min",
           "exercices": [
+            {
+              "ex": "presse",
+              "presc": "presseB"
+            },
             {
               "ex": "tractions",
               "s": 4,
@@ -857,12 +862,14 @@
         },
         {
           "repos": "90 s",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "elevLat",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "elevFront",
@@ -872,9 +879,10 @@
             },
             {
               "ex": "oiseau",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         }
@@ -906,33 +914,32 @@
         },
         {
           "repos": "2 min",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "extOverhead",
-              "s": 3,
+              "s": 2,
               "r": "10-15",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "hammer",
-              "s": 3,
+              "s": 2,
               "r": "6-10",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         },
         {
           "repos": "2 min",
+          "entre": "30 s à 1 min",
           "exercices": [
             {
               "ex": "presse",
               "presc": "presseC"
-            }
-          ]
-        },
-        {
-          "repos": "2 min",
-          "exercices": [
+            },
             {
               "ex": "rowingSupi",
               "s": 3,
@@ -954,12 +961,14 @@
         },
         {
           "repos": "90 s",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "elevLat",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             },
             {
               "ex": "elevFront",
@@ -969,9 +978,10 @@
             },
             {
               "ex": "oiseau",
-              "s": 4,
+              "s": 3,
               "r": "12-20",
-              "effort": "RIR 0-1"
+              "effort": "RIR 0-1",
+              "restPause": 1
             }
           ]
         }
@@ -1009,5 +1019,6 @@
         "kcal": 1200
       }
     ]
-  }
+  },
+  "restPause": "Rest-pause : série à l'échec ou presque, 15 à 30 s de pause, puis une 2e série avec la même charge. Compte pour 2 séries."
 }
