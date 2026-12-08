@@ -251,6 +251,9 @@ h3.subsec{font-size:15px;margin:18px 2px 0;color:var(--ink-2);font-weight:500}
 .mtop h1{font-size:24px}
 .mini-x{font-size:14px;color:var(--ink-2);padding:8px 12px;border-radius:10px;border:1px solid var(--line-2)}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--ink-3)}
+.mchip{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2)}
+.mchip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 
 /* -------- réglages -------- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:4px 14px}
@@ -1071,9 +1074,10 @@ function renderSuivi(){
   const dLabel = date === today ? "Aujourd'hui" : date === addDays(today, -1) ? "Hier" : new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" });
 
   /* --- matin : nuit et poids --- */
-  const cIn = el("input", { type:"time", value: j.coucher || lastValue("coucher") || "23:00", "aria-label":"Heure de coucher" });
-  const lIn = el("input", { type:"time", value: j.lever || lastValue("lever") || "07:30", "aria-label":"Heure de lever" });
-  const pIn = el("input", { type:"text", inputmode:"decimal", placeholder: lastValue("poids") ? fr(lastValue("poids")) : "kg", "aria-label":"Poids du matin" });
+  /* les champs montrent ce qui est enregistré pour ce jour-là, sinon ils sont vides */
+  const cIn = el("input", { type:"time", value: j.coucher || "", "aria-label":"Heure de coucher" });
+  const lIn = el("input", { type:"time", value: j.lever || "", "aria-label":"Heure de lever" });
+  const pIn = el("input", { type:"text", inputmode:"decimal", placeholder:"kg", "aria-label":"Poids du matin" });
   if (j.poids != null) pIn.value = fr(j.poids);
   const notes = el("div", { class:"notes", role:"group", "aria-label":"Note de sommeil" }, ...NOTES.map(([n, lab]) => el("button", {
     "aria-pressed": String(state.recupNote === n),
@@ -1136,10 +1140,11 @@ function renderSuivi(){
 
   /* --- mensurations : bouton qui change d'aspect toutes les 4 semaines --- */
   const md = mensuDue();
-  const mBtn = el("button", { class:"mensu-btn" + (md.due ? " due" : ""), onclick: () => openMensu() },
-    el("span", { class:"mtxt" }, el("b", {}, "Renseigner les mensurations"),
+  const mHere = (recup.mensu || {})[date];
+  const mBtn = el("button", { class:"mensu-btn" + (md.due && !mHere ? " due" : ""), onclick: () => openMensu(mHere ? date : null) },
+    el("span", { class:"mtxt" }, el("b", {}, mHere ? "Modifier les mensurations de ce jour" : "Renseigner les mensurations"),
       el("span", {}, md.first ? "Première prise à faire" : md.due ? "Dernière prise il y a " + md.days + " jours : c'est le moment" : (md.days === 0 ? "Prises aujourd'hui" : "Dernière prise il y a " + md.days + " jour" + (md.days > 1 ? "s" : "")) + " · prochaine dans " + (28 - md.days) + " jours")),
-    md.due ? el("span", { class:"badge" }, "À faire") : null);
+    md.due && !mHere ? el("span", { class:"badge" }, "À faire") : null);
 
   root.replaceChildren(
     el("div", { class:"rc-head" }, el("h1", {}, "Suivi")),
@@ -1243,17 +1248,18 @@ function mensuSummary(){
   const rows = MENSU.filter(([k]) => last[k] != null).map(([k, lab]) => el("div", { class:"mrow" },
     el("span", {}, lab), el("b", { class:"num" }, fr(last[k]) + " cm"),
     el("span", { class:"num" }, prev ? dv(last[k], prev[k]) : ""), el("span", { class:"num" }, ds.length > 2 ? dv(last[k], first[k]) : "")));
+  box.append(el("button", { class:"btn", style:"margin:0 0 8px", onclick: () => openMensu(ds[ds.length - 1]) }, "Modifier la prise du " + d(ds[ds.length - 1])));
   box.append(el("div", { class:"mrow mhead" }, el("span", {}, ""), el("span", {}, "Actuel"), el("span", {}, prev ? "vs préc." : ""), el("span", {}, ds.length > 2 ? "vs début" : "")), ...rows);
   return box;
 }
 
 /* page à part pour saisir les mensurations */
-function openMensu(){
+function openMensu(startDate){
   const today = isoDate(new Date());
   const page = $("#mensu");
   const draw = (date) => {
     const ex = (recup.mensu || {})[date];
-    const ds = mensuDates(), lastD = ds.filter(x => x !== date).pop();
+    const ds = mensuDates(), lastD = ds.filter(x => x < date).pop() || ds.filter(x => x !== date).pop();
     const ref = lastD ? recup.mensu[lastD] : {};
     const dIn = el("input", { type:"date", value:date, max:today, "aria-label":"Date des mensurations", onchange: ev => { if (ev.target.value) draw(ev.target.value); } });
     const inputs = {};
@@ -1276,11 +1282,14 @@ function openMensu(){
       el("div", { class:"mtop" }, el("h1", {}, "Mensurations"), el("button", { class:"mini-x", "aria-label":"Fermer", onclick: () => { page.hidden = true; document.body.style.overflow = ""; } }, "Annuler")),
       el("p", { class:"help", style:"margin:6px 0 12px" }, "Le matin, à jeun, ruban à plat sans serrer, toujours au même endroit. Bras et cuisses relâchés, au plus large. En cm."),
       el("div", { class:"f-field" }, el("label", {}, "Date"), dIn),
+      ds.length ? el("div", { class:"mchips" }, el("span", {}, "Prises enregistrées :"), ...ds.map(x => el("button", { class:"mchip", "aria-pressed": String(x === date), onclick: () => draw(x) },
+        new Date(x + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"short" })))) : null,
+      el("p", { class:"help", style:"margin:8px 0 0" }, ex ? "Valeurs enregistrées pour cette date : modifie ce que tu veux." : "Nouvelle prise : en gris, tes valeurs de la prise précédente."),
       el("div", { class:"f-gap" }),
       grid,
       el("button", { class:"btn primary", onclick: done }, ex ? "Mettre à jour" : "Terminer")));
   };
-  draw(today);
+  draw(startDate || today);
   page.hidden = false; page.scrollTop = 0; document.body.style.overflow = "hidden";
 }
 
