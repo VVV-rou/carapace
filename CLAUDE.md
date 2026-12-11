@@ -93,16 +93,19 @@ de terre ne comptent pas.
 bas les graphiques. Les champs montrent les valeurs enregistrées pour ce jour,
 vides sinon.
 - Matin : coucher, lever, note 1-5 (3 = normal), poids à jeun.
-- Soir : repas cochés (850 / 1 200 / 350 / 1 200 kcal par défaut), pas du jour.
+- Soir : repas cochés (kcal par repas réglables, Val a mis ses vraies valeurs dans Réglages), pas du jour.
 - Mensurations : page à part ; le bouton passe en orange « À faire » 28 jours
   après la dernière prise.
 - Sommeil : dette = moyenne du temps au lit des 14 dernières nuits − base
   (8 h 30 réglable) ; graphique par semaine, note au réveil dans la colonne.
 - Poids : graphique par semaine avec la moyenne ; écart avec la pesée d'il y a
   7 jours ; alerte au-delà de +0,5 kg, avec le nombre de jours de suite.
-- Calories : maintien = Mifflin-St Jeor (homme, poids du jour) × multiplicateur
-  1,725 ; bilan sur 7 jours (mangé, « si tout pris », maintien), jours non
-  renseignés exclus.
+- Calories : pas de bilan chiffré (choix de Val, déc. 2026). Carte du jour :
+  « Journée validée ✓ » en vert si tous les repas sont cochés, « En cours » en
+  neutre pour aujourd'hui, « Journée incomplète » en orange (jamais « déficit »)
+  pour un jour passé avec un repas manqué. Puis 7 pastilles (vert / orange /
+  vide si rien de renseigné). C'est la tendance du poids qui sert à ajuster.
+  Le maintien (Mifflin × multiplicateur) reste calculé mais n'est plus affiché.
 - Pas : graphique par semaine.
 
 **Onglet Réglages** — maxis, début du cycle, volume du métronome, base de
