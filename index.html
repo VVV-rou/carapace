@@ -188,6 +188,16 @@ h2.sec{font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing
 .result.debt{border-color:rgba(224,122,98,.55)}
 .result.ok .big{color:var(--done)}
 .result.debt .big{color:var(--warn)}
+.result.miss{border-color:rgba(233,150,90,.55)}
+.result.miss .big{color:#E9965A}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.jour{display:flex;flex-direction:column;align-items:center;gap:5px}
+.jour .pastille{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:1.5px dashed var(--line-2);color:transparent}
+.jour.ok .pastille{background:var(--done);border:1.5px solid var(--done);color:#0b1a12}
+.jour.miss .pastille{background:#E9965A;border:1.5px solid #E9965A;color:#1a0f06}
+.jour.futur .pastille{opacity:.35}
+.jour.encours .pastille{border:1.5px dashed var(--ink-2)}
+.jour .jl{font-size:10.5px;color:var(--ink-3)}
 .chart{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:10px;padding:12px 12px 8px}
 .chart h3{font-size:14.5px;font-weight:500}
 .chart .sub{font-size:12.5px;color:var(--ink-2);margin-top:2px}
@@ -1188,52 +1198,46 @@ function renderSuiviCharts(date){
     el("h3", { class:"subsec" }, "Mensurations"), mensuSummary());
 }
 
+function etatRepas(iso){
+  /* "ok" : tous les repas cochés · "partiel" : au moins un repas manqué · null : rien de renseigné */
+  const j = repas.jours[iso];
+  if (!j) return null;
+  const ids = nutri().repas.map(m => m.id);
+  const pris = ids.filter(id => j[id]).length;
+  return { ok: pris === ids.length, pris, total: ids.length, manques: nutri().repas.filter(m => !j[m.id]).map(m => m.nom.toLowerCase()) };
+}
 function nutritionBlock(date){
   const today = isoDate(new Date());
-  const n = nutri();
-  const mt = maintien(date);
-  if (mt == null) return [el("p", { class:"help" }, "Pour calculer ton maintien, renseigne ta taille et ta date de naissance dans Réglages.")];
   const out = [];
-  const eaten = mange(date);
-  if (eaten != null) out.push(el("section", { class:"result " + (eaten >= mt ? "ok" : "debt") },
-    el("div", { class:"sm" }, "Ce jour · maintien " + kcal(mt) + " kcal (" + fr(r1(poidsAu(date))) + " kg)"),
-    el("div", { class:"big num" }, kcal(eaten) + " kcal"),
-    el("div", { class:"sm" }, (eaten >= mt ? "Surplus " : "Déficit ") + signed(eaten - mt) + " kcal · " + kcal(prevuJour()) + " si tout est pris")));
-  const days = daysBack(date, 7).filter(k => k <= today);
-  const rec = days.filter(k => repas.jours[k]);
-  const sumM = rec.reduce((s, k) => s + mange(k), 0);
-  const sumT = rec.reduce((s, k) => s + maintien(k), 0);
-  const sumP = rec.length * prevuJour();
+  const e = etatRepas(date);
+  if (e && e.ok) out.push(el("section", { class:"result ok" },
+    el("div", { class:"sm" }, "Ce jour"),
+    el("div", { class:"big" }, "Journée validée ✓"),
+    el("div", { class:"sm" }, "Tous les repas pris · " + kcal(mange(date)) + " kcal")));
+  else if (date === today) out.push(el("section", { class:"result" },
+    el("div", { class:"sm" }, "Aujourd'hui"),
+    el("div", { class:"big" }, "En cours · " + (e ? e.pris : 0) + "/" + nutri().repas.length + " repas"),
+    el("div", { class:"sm" }, "Coche tes repas au fil de la journée")));
+  else if (e) out.push(el("section", { class:"result miss" },
+    el("div", { class:"sm" }, "Ce jour"),
+    el("div", { class:"big" }, "Journée incomplète"),
+    el("div", { class:"sm" }, (e.manques.length === 1 ? "Repas manqué : " : "Repas manqués : ") + e.manques.join(", "))));
+  const days = daysBack(date, 7);
+  const etats = days.map(k => k > today ? undefined : etatRepas(k));
+  const valides = etats.filter(x => x && x.ok).length;
+  const renseignes = etats.filter(x => x).length;
   const box = el("section", { class:"chart" });
   box.append(el("h3", {}, "7 derniers jours"),
-    el("p", { class:"sub" }, rec.length + " jour" + (rec.length > 1 ? "s" : "") + " renseigné" + (rec.length > 1 ? "s" : "") + " sur 7"));
-  if (rec.length){
-    const bal = sumM - sumT, balP = sumP - sumT;
-    box.append(el("div", { class:"kgrid" },
-      el("div", {}, el("span", {}, "Mangé"), el("b", { class:"num" }, kcal(sumM))),
-      el("div", {}, el("span", {}, "Si tout pris"), el("b", { class:"num" }, kcal(sumP))),
-      el("div", {}, el("span", {}, "Maintien"), el("b", { class:"num" }, kcal(sumT)))),
-      el("p", { class:"bilan " + (bal >= 0 ? "pos" : "neg") }, (bal >= 0 ? "Surplus " : "Déficit ") + signed(bal) + " kcal", el("span", {}, " · " + signed(bal / rec.length) + " par jour")),
-      el("p", { class:"sub" }, "Si tu avais tout pris : " + signed(balP) + " kcal (" + signed(balP / rec.length) + " par jour)"));
-    const W = 340, H = 150, L = 34, R = 6, T = 10, B = 22;
-    const vals = daysBack(date, 7).map(k => ({ k, m: mange(k), t: maintien(k) }));
-    const max = Math.max(prevuJour(), ...vals.map(v => v.t || 0)) * 1.1;
-    const y = v => T + (H - T - B) * (1 - v / max);
-    const bw = (W - L - R) / 7;
-    const svg = svgEl("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Apport par jour et maintien sur 7 jours" });
-    for (let v = 0; v <= max; v += 1000){
-      svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(v), y2:y(v), stroke:"#2C2824", "stroke-width":1 }));
-      const t = svgEl("text", { x:L - 5, y:y(v) + 3.5, "text-anchor":"end", fill:"#73695F", "font-size":10, "font-family":"Fragment Mono, monospace" }); t.textContent = v / 1000 + "k"; svg.append(t);
-    }
-    vals.forEach((v, i) => {
-      const x = L + i * bw + bw * 0.14, w = bw * 0.72;
-      if (v.m != null) svg.append(svgEl("rect", { x, y:y(v.m), width:w, height:Math.max(1, y(0) - y(v.m)), rx:3, fill: v.m >= v.t ? "#8CC4A2" : "#E9965A" }));
-      if (v.t) svg.append(svgEl("line", { x1:x - 2, x2:x + w + 2, y1:y(v.t), y2:y(v.t), stroke:"#F3EEE8", "stroke-width":2 }));
-      const t = svgEl("text", { x:L + i * bw + bw / 2, y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 }); t.textContent = dayLabel(v.k); svg.append(t);
-    });
-    box.append(svg, el("p", { class:"sub" }, "Barres : mangé (vert au-dessus du maintien, orange en dessous) · trait blanc : maintien du jour"));
-  }
-  out.push(box, el("p", { class:"help" }, "Maintien = métabolisme de base (Mifflin-St Jeor, avec ton poids du jour) × " + fr(n.facteur) + ". Si ton poids moyen ne bouge pas alors que l'appli annonce un surplus, ajuste le multiplicateur dans Réglages."));
+    el("p", { class:"sub" }, valides + " journée" + (valides > 1 ? "s" : "") + " validée" + (valides > 1 ? "s" : "") + " sur " + renseignes + " renseignée" + (renseignes > 1 ? "s" : "")),
+    el("div", { class:"jours" }, ...days.map((k, i) => {
+      const x = etats[i];
+      const cls = x === undefined ? "futur" : x && x.ok ? "ok" : k === today ? "encours" : x === null ? "vide" : "miss";
+      return el("div", { class:"jour " + cls, title: k },
+        el("span", { class:"pastille" }, x && x.ok ? "✓" : cls === "miss" ? "!" : ""),
+        el("span", { class:"jl" }, dayLabel(k)));
+    })),
+    el("p", { class:"sub", style:"margin-top:10px" }, "Vert : tous les repas pris · orange : au moins un repas manqué · vide : rien de renseigné"));
+  out.push(box, el("p", { class:"help" }, "C'est la tendance de ton poids qui dit si tu es en surplus : ajuste tes repas en fonction d'elle."));
   return out;
 }
 
@@ -1361,7 +1365,7 @@ function renderReglages(){
     el("p", { class:"help" }, "Sur iPhone, monte le volume média. Le métronome garde l'écran allumé pendant la série."),
     el("h2", { class:"sec" }, "Repas et maintien"),
     nutriCard(),
-    el("p", { class:"help" }, "Multiplicateur 1,725 : sport 6 fois par semaine, travail assis. Si ton poids ne bouge pas alors que l'appli annonce un surplus ou un déficit, ajuste-le par pas de 0,05."),
+    el("p", { class:"help" }, "Le maintien (métabolisme de base × multiplicateur) n'est qu'une estimation de référence : c'est la tendance de ton poids qui tranche. Les kcal par repas servent au total affiché quand la journée est validée."),
     el("h2", { class:"sec" }, "Sommeil"),
     el("section", { class:"card" },
       el("div", { class:"row" }, el("div", {}, el("label", {}, "Temps au lit visé"), el("div", { class:"sub" }, "Base de calcul de la dette")), base)),
