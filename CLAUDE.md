@@ -71,8 +71,11 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
 - `seances` : A lundi, B mercredi, C vendredi. Chaque `bloc` a `repos`
   (après le tour), `entre` optionnel (`"enchaîné"` ou `"30 s à 1 min"`) et des
   `exercices` : `{ ex, presc }` ou `{ ex, s, r, effort, restPause? }`.
-- Ordre voulu par Val dans chaque séance : force, bras, flexion/extension
-  d'épaule (presses, tractions, rowing), trapèzes, épaules.
+- Ordre voulu par Val dans chaque séance : force (jambes), puis tri-set bras
+  dans l'ordre triceps → tirage devant → biceps, puis supersets poussée/tirage
+  (dips + rowing, tractions + presse, dips + tractions, dips + Kelso), Kelso
+  (+ curl ischio en C), et le tri-set d'épaules à la fin. Supersets voulus
+  partout où c'est possible (déc. 2026).
 - Les identifiants d'exercices sont les clés du journal : renommer `nom`
   est sans risque, changer un identifiant fait repartir l'historique à zéro.
 

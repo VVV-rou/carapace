@@ -320,7 +320,8 @@
       "consigne": "Entre tirage menton et élévation frontale : barre montée devant, coudes vers l'extérieur. Surtout le deltoïde latéral.",
       "muscles": {
         "deltLat": 1,
-        "deltAnt": 0.5
+        "deltAnt": 0.5,
+        "trapSup": 0.5
       },
       "tempo": {
         "montee": "explosive",
@@ -356,7 +357,7 @@
       }
     },
     "extLombaire": {
-      "nom": "Extension lombaire (banc à 45°)",
+      "nom": "Extension lombaire (pieds sous les accroches au sol)",
       "consigne": "Semaines sans soulevé de terre. Ischios, fessiers et érecteurs.",
       "muscles": {},
       "tempo": {
@@ -542,46 +543,37 @@
           "entre": "enchaîné",
           "exercices": [
             {
-              "ex": "curlSupi",
-              "s": 3,
-              "r": "15-20",
-              "effort": "RIR 0-1",
-              "restPause": 2
-            },
-            {
               "ex": "skullMarteau",
               "s": 3,
               "r": "15-20",
               "effort": "RIR 0-1",
               "restPause": 1
-            }
-          ]
-        },
-        {
-          "repos": "2 min",
-          "exercices": [
+            },
             {
               "ex": "tirageDevant",
               "s": 3,
               "r": "8-12",
               "effort": "RIR 1"
+            },
+            {
+              "ex": "curlSupi",
+              "s": 3,
+              "r": "15-20",
+              "effort": "RIR 0-1",
+              "restPause": 2
             }
           ]
         },
         {
-          "repos": "2-3 min",
+          "repos": "2 min",
+          "entre": "1 min",
           "exercices": [
             {
               "ex": "dips",
               "s": 3,
               "r": "6-10",
               "effort": "RIR 1"
-            }
-          ]
-        },
-        {
-          "repos": "2 min",
-          "exercices": [
+            },
             {
               "ex": "rowing1Bras",
               "s": 4,
@@ -657,30 +649,30 @@
           "entre": "enchaîné",
           "exercices": [
             {
-              "ex": "preacher",
-              "s": 3,
-              "r": "8-12",
-              "effort": "RIR 0-1",
-              "restPause": 2
-            },
-            {
               "ex": "skullMarteau",
               "s": 3,
               "r": "8-12",
               "effort": "RIR 0-1",
               "restPause": 1
+            },
+            {
+              "ex": "preacher",
+              "s": 3,
+              "r": "8-12",
+              "effort": "RIR 0-1",
+              "restPause": 2
             }
           ]
         },
         {
-          "repos": "2-3 min",
+          "repos": "2 min",
           "entre": "30 s à 1 min",
           "exercices": [
             {
-              "ex": "dips",
-              "s": 3,
-              "r": "8-12",
-              "effort": "RIR 1"
+              "ex": "tractions",
+              "s": 4,
+              "r": "6-10",
+              "effort": "RIR 1-2"
             },
             {
               "ex": "presse",
@@ -691,19 +683,15 @@
           ]
         },
         {
-          "repos": "2-3 min",
+          "repos": "2 min",
+          "entre": "30 s à 1 min",
           "exercices": [
             {
-              "ex": "tractions",
-              "s": 4,
-              "r": "6-10",
-              "effort": "RIR 1-2"
-            }
-          ]
-        },
-        {
-          "repos": "90 s",
-          "exercices": [
+              "ex": "dips",
+              "s": 3,
+              "r": "8-12",
+              "effort": "RIR 1"
+            },
             {
               "ex": "kelso",
               "s": 5,
@@ -746,59 +734,41 @@
       "titre": "Tractions",
       "blocs": [
         {
-          "repos": "90 s",
-          "exercices": [
-            {
-              "ex": "curlIschio",
-              "presc": "ischio"
-            }
-          ]
-        },
-        {
           "repos": "2 min",
           "entre": "enchaîné",
           "exercices": [
-            {
-              "ex": "hammer",
-              "s": 3,
-              "r": "6-10",
-              "effort": "RIR 0-1",
-              "restPause": 2
-            },
             {
               "ex": "skullMarteau",
               "s": 3,
               "r": "10-15",
               "effort": "RIR 0-1",
               "restPause": 1
-            }
-          ]
-        },
-        {
-          "repos": "2 min",
-          "exercices": [
+            },
             {
               "ex": "tirageDevant",
               "s": 3,
               "r": "12-15",
               "effort": "RIR 1"
+            },
+            {
+              "ex": "hammer",
+              "s": 3,
+              "r": "6-10",
+              "effort": "RIR 0-1",
+              "restPause": 2
             }
           ]
         },
         {
-          "repos": "2-3 min",
+          "repos": "2 min",
+          "entre": "1 min",
           "exercices": [
             {
               "ex": "dips",
               "s": 3,
               "r": "10-15",
               "effort": "RIR 1"
-            }
-          ]
-        },
-        {
-          "repos": "2-3 min",
-          "exercices": [
+            },
             {
               "ex": "tractions",
               "s": 4,
@@ -809,12 +779,17 @@
         },
         {
           "repos": "90 s",
+          "entre": "enchaîné",
           "exercices": [
             {
               "ex": "kelso",
               "s": 5,
               "r": "8-12",
               "effort": "RIR 1"
+            },
+            {
+              "ex": "curlIschio",
+              "presc": "ischio"
             }
           ]
         },
