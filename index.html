@@ -447,7 +447,10 @@ function prescription(item, week){
     const c = charge(pr.base, w.pct);
     return { s:w.s, r:String(w.r), pct:w.pct, kg:c.kg, label:c.label, compte: w.compte !== false, note:w.note, base:pr.base };
   }
-  return { s:item.s, r:item.r, effort:item.effort, compte:true, rp:item.restPause || 0 };
+  /* facteurs : volume réduit certaines semaines (reprise, semaine du 10 km, semaine allégée) */
+  const f = (P.facteurs && P.facteurs[week - 1]) || 1;
+  const s = f === 1 ? item.s : Math.max(1, Math.round(item.s * f));
+  return { s, r:item.r, effort:item.effort, compte:true, rp:Math.min(item.restPause || 0, s) };
 }
 
 /* ---------- journal ---------- */
@@ -517,7 +520,10 @@ function renderHeader(){
 
   const cw = currentWeek();
   const b = $("#banner");
-  if (cw.before){
+  if (P.notesSemaines && P.notesSemaines[w]){
+    b.hidden = false;
+    $("#banner-text").textContent = (cw.before && w === 1 ? "Début le " + new Date(debut() + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" }) + ". " : "") + P.notesSemaines[w];
+  } else if (cw.before){
     b.hidden = false;
     $("#banner-text").textContent = "Le cycle commence le " + new Date(debut() + "T12:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" }) + ".";
   } else if (cw.after){
@@ -807,7 +813,7 @@ function renderVolume(){
       el("span", {}, el("i", { class:"lg-plan" }), "Prévues"),
       el("span", {}, el("i", { class:"lg-band" }), "Cible")),
     el("section", { class:"vol" }, ...rows),
-    el("p", { class:"vsub" }, "Séries effectives : muscle principal = 1, secondaire = 0,5. Une série compte quand tu la termines (✓). Les séries qui ne comptent pas (dips en 6 × 2 à 80 %, séries à 75 % ou moins) sont exclues, comme le front squat et le soulevé de terre. Touche « Semaine » en haut pour changer de semaine.")
+    el("p", { class:"vsub" }, "Séries effectives : muscle principal = 1, secondaire = 0,5. Une série compte quand tu la termines (✓). Une série en rest-pause compte pour 2. Le front squat, le soulevé de terre, les extensions lombaires et le curl ischio (entretien) ne comptent pas. Touche « Semaine » en haut pour changer de semaine.")
   );
 }
 

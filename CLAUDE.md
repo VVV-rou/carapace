@@ -50,7 +50,17 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
 
 ## programme.json
 
-- `debut` (lundi de la S1, 2027-01-04), `semaines` (10), `maxis` par défaut.
+- `debut` (lundi de la S1, 2026-12-14), `semaines` (13), `maxis` par défaut.
+  Cycle déc. 2026 : S1-S2 reprise, S3 semaine du 10 km de Barcelone (haut du
+  corps lundi et mercredi seulement), S4-S12 complètes, S13 allégée.
+- `facteurs` : multiplicateur du nombre de séries par semaine pour les exercices
+  à séries fixes (0,7 en S1-S3, 0,6 en S13) ; le rest-pause est plafonné au
+  nombre de séries.
+- `notesSemaines` : texte affiché dans le bandeau de la semaine.
+- Priorités (déc. 2026) : épaules, biceps, triceps, trapèzes à 15-20 séries
+  effectives ; pecs et grand dorsal 12-15 ; jambes en entretien (front squat 1×,
+  soulevé de terre une semaine sur deux en alternance avec extensions
+  lombaires, curl ischio), non comptées dans le volume.
 - `muscles` : id, nom, `cible` [min, max] de séries effectives par semaine.
 - `exercices[id]` : `nom`, `consigne`, `muscles` (coefficient 1 = principal,
   0,5 = secondaire), `tempo` (`"force"` ou objet ordonné `{descente, bas, montee, haut}`,
@@ -85,9 +95,8 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
 
 **Onglet Volume** — séries effectives par muscle pour la semaine : prévues
 (trait), faites (barre), cible (bande). Une série compte quand elle est cochée ;
-une série en rest-pause compte double ; les prescriptions `compte:false`
-(dips en 6 × 2 à 80 %, séries à 75 % ou moins), le front squat et le soulevé
-de terre ne comptent pas.
+une série en rest-pause compte double ; les exercices sans muscle (front squat,
+soulevé de terre, extensions lombaires, curl ischio) ne comptent pas.
 
 **Onglet Suivi** — en haut ce qu'il faut renseigner pour le jour choisi, en
 bas les graphiques. Les champs montrent les valeurs enregistrées pour ce jour,
