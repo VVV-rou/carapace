@@ -110,8 +110,13 @@ vides sinon.
   après la dernière prise.
 - Sommeil : dette = moyenne du temps au lit des 14 dernières nuits − base
   (8 h 30 réglable) ; graphique par semaine, note au réveil dans la colonne.
-- Poids : graphique par semaine avec la moyenne ; écart avec la pesée d'il y a
-  7 jours ; alerte au-delà de +0,5 kg, avec le nombre de jours de suite.
+- Poids : graphique par semaine avec la moyenne. Chiffre principal (déc. 2026,
+  choix de Val) : tendance en kg/sem = pente de la droite des moindres carrés
+  sur les 14 jours finissant au dernier jour affiché (`tendancePoids`, au moins
+  5 pesées étalées sur 7 jours), en vert dans l'objectif +0,25 à +0,4 kg/sem
+  (`OBJ_POIDS`), en orange sinon ; la droite est tracée en vert sur le graphique.
+  Remplace l'ancien écart avec la pesée d'il y a 7 jours (`poidsDelta7` reste
+  dans le code mais n'est plus affiché).
 - Calories : pas de bilan chiffré (choix de Val, déc. 2026). Carte du jour :
   « Journée validée ✓ » en vert si tous les repas sont cochés, « En cours » en
   neutre pour aujourd'hui, « Journée incomplète » en orange (jamais « déficit »)

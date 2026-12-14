@@ -249,6 +249,8 @@ h3.subsec{font-size:15px;margin:18px 2px 0;color:var(--ink-2);font-weight:500}
 .delta7{font-size:13px;color:var(--ink-2);text-align:center;margin-top:4px}
 .delta7 b{color:var(--ink);font-weight:600}
 .delta7.warn b{color:var(--warn)}
+.delta7.ok b{color:var(--done)}
+.delta7.hors b{color:var(--accent)}
 .alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(224,122,98,.14);border:1px solid rgba(224,122,98,.55);color:var(--ink);font-size:13px}
 .mrow{display:grid;grid-template-columns:1.6fr 1fr .8fr .8fr;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
 .mrow span:nth-child(n+3){color:var(--ink-2);text-align:right}
@@ -967,15 +969,19 @@ function weightChart(rr){
 
   const period = fmtDay(new Date(days[0] + "T12:00:00")) + " – " + fmtDay(new Date(days[6] + "T12:00:00"));
   box.append(weekHeader("wOff", "Poids du matin", olderExists, days, rr));
-  // écart avec il y a 7 jours, et alerte au-delà de +0,5 kg
-  const lastW = all.filter(k => k <= days[6]).pop();
-  const d7 = lastW ? poidsDelta7(lastW) : null;
-  if (d7){
-    const nj = joursAlerte(lastW);
-    box.append(el("p", { class:"delta7" + (d7.delta > 0.5 ? " warn" : "") },
-      el("b", { class:"num" }, (d7.delta >= 0 ? "+" : "−") + fr(Math.abs(r1(d7.delta))) + " kg"),
-      " par rapport à il y a " + d7.back + " jours (" + fr(d7.past) + " → " + fr(d7.now) + " kg)"));
-    if (d7.delta > 0.5) box.append(el("p", { class:"alert" }, "Plus de 0,5 kg pris en 7 jours" + (nj > 1 ? ", depuis " + nj + " jours de suite" : "") + ". Peut-être de l'eau : regarde si ça se maintient."));
+  // tendance : pente de la droite de régression sur les 14 jours qui finissent ce jour-là
+  const tr = tendancePoids(days[6]);
+  if (tr){
+    const cls = tr.semaine < OBJ_POIDS[0] || tr.semaine > OBJ_POIDS[1] ? "hors" : "ok";
+    box.append(el("p", { class:"delta7 " + cls },
+      "Tendance ", el("b", { class:"num" }, kgSem(tr.semaine)),
+      " sur 14 jours (" + tr.n + " pesées)"));
+    box.append(el("p", { class:"sub", style:"text-align:center" },
+      tr.semaine < OBJ_POIDS[0] ? "En dessous de l'objectif (+0,25 à +0,4 kg/sem)"
+        : tr.semaine > OBJ_POIDS[1] ? "Au-dessus de l'objectif (+0,25 à +0,4 kg/sem)"
+        : "Dans l'objectif (+0,25 à +0,4 kg/sem)"));
+  } else {
+    box.append(el("p", { class:"delta7" }, "Tendance : il faut au moins " + TR_MIN + " pesées sur 14 jours"));
   }
   box.append(el("p", { class:"sub", style:"text-align:center;margin-top:6px" },
     m != null ? "Moyenne " + fr(r1(m)) + " kg" + (mp != null ? " · " + (m - mp >= 0 ? "+" : "−") + fr(Math.abs(r1(m - mp))) + " kg vs semaine d'avant" : "") : "Pas de pesée sur cette période"));
@@ -985,6 +991,8 @@ function weightChart(rr){
     const W = 340, H = 160, L = 34, R = 10, T = 14, B = 22;
     let lo = Math.min(...vs), hi = Math.max(...vs);
     if (m != null){ lo = Math.min(lo, m); hi = Math.max(hi, m); }
+    const trY = i => tr ? tr.fin + tr.pente * (i - 6) : null;
+    if (tr){ lo = Math.min(lo, trY(0), trY(6)); hi = Math.max(hi, trY(0), trY(6)); }
     if (hi - lo < 1.5){ const c = (hi + lo) / 2; lo = c - 0.75; hi = c + 0.75; }
     lo -= 0.2; hi += 0.2;
     const slot = (W - L - R) / 7;
@@ -999,6 +1007,7 @@ function weightChart(rr){
     if (m != null){
       svg.append(svgEl("line", { x1:L, x2:W - R, y1:y(m), y2:y(m), stroke:"#E9965A", "stroke-width":1.2, "stroke-dasharray":"4 3" }));
     }
+    if (tr) svg.append(svgEl("line", { x1:x(0), x2:x(6), y1:y(trY(0)), y2:y(trY(6)), stroke:"#8CC4A2", "stroke-width":2, "stroke-linecap":"round", opacity:.9 }));
     const pts = days.map((k, i) => ({ i, v: val(k) })).filter(p => p.v != null);
     if (pts.length > 1) svg.append(svgEl("polyline", { points: pts.map(p => x(p.i).toFixed(1) + "," + y(p.v).toFixed(1)).join(" "), fill:"none", stroke:"#ADA49A", "stroke-width":1.6, "stroke-linejoin":"round" }));
     pts.forEach(p => {
@@ -1010,7 +1019,7 @@ function weightChart(rr){
       const t = svgEl("text", { x:x(i), y:H - 6, "text-anchor":"middle", fill:"#73695F", "font-size":9.5 });
       t.textContent = d.toLocaleDateString("fr-FR", { weekday:"short" }).slice(0, 3) + " " + d.getDate(); svg.append(t);
     });
-    box.append(svg, el("p", { class:"sub" }, "Points : pesées · pointillés orange : moyenne de la semaine · objectif +0,25 à +0,4 kg par semaine"));
+    box.append(svg, el("p", { class:"sub" }, "Points : pesées · ligne verte : tendance sur 14 jours · pointillés orange : moyenne de la semaine"));
   }
   return box;
 }
@@ -1060,6 +1069,25 @@ function mensuDue(){
   const days = Math.round((new Date(isoDate(new Date()) + "T12:00:00") - new Date(last + "T12:00:00")) / 864e5);
   return { due: days >= 28, days, last };
 }
+/* tendance du poids : pente de la droite des moindres carrés sur les 14 jours finissant à `fin`
+   (au moins TR_MIN pesées étalées sur 7 jours ou plus). pente en kg/jour, fin = valeur de la droite ce jour-là */
+const OBJ_POIDS = [0.25, 0.4];
+const TR_MIN = 5;
+function tendancePoids(fin){
+  const pts = [];
+  for (let d = -13; d <= 0; d++){
+    const j = recup.jours[addDays(fin, d)];
+    if (j && j.poids != null) pts.push([d, Number(j.poids)]);
+  }
+  if (pts.length < TR_MIN || pts[pts.length - 1][0] - pts[0][0] < 7) return null;
+  const n = pts.length;
+  const mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+  let sxy = 0, sxx = 0;
+  pts.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) * (x - mx); });
+  const pente = sxy / sxx;
+  return { pente, semaine: pente * 7, fin: my - pente * mx, n };
+}
+const kgSem = v => (v >= 0 ? "+" : "−") + fr(Math.abs(Math.round(v * 100) / 100)) + " kg/sem";
 /* poids du jour comparé à la pesée d'il y a 7 jours (à 2 jours près si ce jour-là manque) */
 function poidsDelta7(iso){
   const w = k => recup.jours[k] && recup.jours[k].poids != null ? recup.jours[k].poids : null;
@@ -1116,12 +1144,12 @@ function renderSuivi(){
     const b = bilan(date);
     const cls = b.ecart < -10 ? "debt" : "ok";
     const big = b.ecart < -10 ? "Dette : " + fmtDur(-b.ecart) + " par nuit" : b.ecart > 10 ? "En avance : " + fmtDur(b.ecart) + " par nuit" : "À l'équilibre";
-    const d7 = poidsDelta7(date);
+    const trM = tendancePoids(date);
     matinResult.replaceChildren(el("section", { class:"result " + cls, role:"status" },
       el("div", { class:"sm" }, "Validé · " + fmtDur(lit) + " au lit (" + fmtDur(lit - baseLitMin(), true) + ")"),
       el("div", { class:"big" }, big),
       el("div", { class:"sm" }, "Moyenne " + fmtDur(b.moy) + " sur 14 jours (" + b.nuits + " nuit" + (b.nuits > 1 ? "s" : "") + ")"
-        + (d7 ? " · poids " + (d7.delta >= 0 ? "+" : "−") + fr(Math.abs(r1(d7.delta))) + " kg vs il y a 7 jours" : ""))));
+        + (trM ? " · poids " + kgSem(trM.semaine) + " (tendance 14 j)" : ""))));
   };
   const btnMatin = el("button", { class:"btn primary", onclick: valider }, j.coucher ? "Mettre à jour" : "Valider");
 
