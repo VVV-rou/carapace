@@ -624,8 +624,10 @@ function renderSeance(){
     const kind = (bloc.exercices.length === 3 ? "Tri-set" : bloc.exercices.length === 2 ? "Superset" : "Exercice")
       + (bloc.entre === "enchaîné" ? " · enchaîné" : bloc.entre ? " · " + bloc.entre + " entre" : "");
     const head = el("div", { class:"bloc-head" }, el("span", {}, (bi + 1) + " · " + kind));
-    const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos + (bloc.exercices.length > 1 ? " / tour" : ""));
-    head.append(rest);
+    if (bloc.repos){
+      const rest = el("span", { class:"rest" }); rest.innerHTML = ICON_CLOCK; rest.append(" " + bloc.repos + (bloc.exercices.length > 1 ? " / tour" : ""));
+      head.append(rest);
+    }
     const card = el("section", { class:"bloc" }, head);
     bloc.exercices.forEach(item => card.append(renderExercise(item, w, S.id)));
     nodes.push(card);
@@ -654,8 +656,6 @@ function renderExercise(item, w, sid){
   box.append(pills);
   box.append(tempoLine(item.ex));
   if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
-  const cue = item.consigne || def.consigne;
-  if (cue) box.append(el("p", { class:"cue" }, cue));
   if (pr.rp) box.append(el("p", { class:"cue" }, P.restPause || "Rest-pause : série à l'échec, 15 à 30 s de pause, 2e série avec la même charge. Compte pour 2 séries."));
 
   const lt = lastTime(item.ex, w, sid);
@@ -682,19 +682,13 @@ function renderExercise(item, w, sid){
    Grisé : la charge de la dernière fois (sinon 70 % du max). Le format choisi vaut pour cette séance et les suivantes. */
 function renderEmom(box, item, def, pr, w, sid){
   const F = emomFormat(item.ex, w, sid);
-  const pills = el("div", { class:"presc" },
-    el("span", { class:"pill main num" }, "EMOM 9 min"),
-    el("span", { class:"pill" }, "Une charge pour toute la séance"));
-  box.append(pills);
-  box.append(tempoLine(item.ex));
+  box.append(el("div", { class:"presc" }, el("span", { class:"pill main num" }, "EMOM 9 min")));
   if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
   const sel = el("select", { class:"emom-sel", "aria-label":"Format de l'EMOM", onchange: ev => {
     exLog(w, sid, item.ex, true).format = ev.target.value; save(); render();
   } }, ...(P.emomFormats || []).map(f => el("option", { value:f.id }, f.nom)));
   sel.value = F.id;
   box.append(el("div", { class:"emom-fmt" }, el("label", {}, "Format"), sel));
-  box.append(el("p", { class:"cue" }, F.detail));
-  if (P.emomConsigne) box.append(el("p", { class:"cue" }, P.emomConsigne));
   const lt = lastTime(item.ex, w, sid);
   const prev = lt ? lt.x.sets.find(st => st.done) : null;
   if (lt && prev) box.append(el("p", { class:"last" }, "Dernière fois (S" + lt.week + " " + lt.sid + ") : ",
@@ -709,12 +703,11 @@ function renderEmom(box, item, def, pr, w, sid){
   const go = el("button", { class:"go" });
   const paint = () => {
     const done = row.classList.contains("done");
-    go.innerHTML = done ? ICON_CHECK : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>';
-    go.setAttribute("aria-label", done ? "EMOM tenu — toucher pour annuler" : "Marquer l'EMOM comme tenu");
+    go.innerHTML = done ? ICON_CHECK : ICON_PLAY;
+    go.setAttribute("aria-label", done ? "EMOM tenu — toucher pour annuler" : "Lancer l'EMOM de 9 minutes");
   };
-  go.addEventListener("click", () => {
+  const mark = done => {
     const cur = setAt(w, sid, item.ex, 0);
-    const done = !row.classList.contains("done");
     cur.done = done;
     if (done){
       if (cur.kg === "" || cur.kg == null){ cur.kg = kgPh; kg.value = fr(kgPh); }
@@ -722,6 +715,10 @@ function renderEmom(box, item, def, pr, w, sid){
     }
     row.classList.toggle("done", done);
     paint(); save(); renderHeader();
+  };
+  go.addEventListener("click", () => {
+    if (row.classList.contains("done")){ mark(false); return; }
+    startEmom({ title: def.nom + " · EMOM " + F.nom.replace(/^Vagues /, ""), reps: F.reps.split("-").map(Number), onFinish: () => mark(true) });
   });
   paint();
   row.append(el("span", { class:"n num" }, "9′"),
@@ -820,6 +817,7 @@ function startMetro(opts){
   metro = { opts, k:0, next: ctx.currentTime + 0.15, queue:[], timer:null, raf:null, t0: ctx.currentTime + 0.15 + COUNT };
   try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; }).catch(() => {}); } catch(e){}
   $("#m-ex").textContent = opts.title;
+  $("#m-finish").textContent = "Série terminée";
   $("#m-time").textContent = "0:00";
   setBeat("Prêt", "cnt", -1, COUNT);
   $("#metro").hidden = false;
@@ -849,6 +847,55 @@ function startMetro(opts){
   };
   schedule();
   metro.timer = setInterval(schedule, 25);
+  metro.raf = requestAnimationFrame(draw);
+}
+/* EMOM 9 min : décompte de 3 s, bip au début de chaque minute, 3 bips courts avant la suivante.
+   Affiche la minute, les reps à faire et le temps restant dans la minute. */
+function startEmom(opts){
+  const ctx = ensureAudio();
+  if (!ctx){ toast("Son indisponible sur cet appareil"); opts.onFinish(); return; }
+  stopMetro(false);
+  const COUNT = 3, MIN = 9, start = ctx.currentTime + 0.15, t0 = start + COUNT;
+  const evs = [];
+  for (let k = 0; k < COUNT; k++) evs.push({ t:start + k, kind:"cnt", accent:k === COUNT - 1 });
+  for (let m = 0; m < MIN; m++){
+    evs.push({ t:t0 + m * 60, kind:"hi", accent:true });
+    if (m > 0) for (let k = 3; k >= 1; k--) evs.push({ t:t0 + m * 60 - k, kind:"cnt", accent:false });
+  }
+  evs.push({ t:t0 + MIN * 60, kind:"lo", accent:true }, { t:t0 + MIN * 60 + 0.3, kind:"lo", accent:true });
+  evs.sort((a, b) => a.t - b.t);
+  metro = { opts, timer:null, raf:null, t0, emom:true };
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { wakeLock = l; }).catch(() => {}); } catch(e){}
+  $("#m-ex").textContent = opts.title;
+  $("#m-finish").textContent = "EMOM tenu";
+  setBeat("Prêt", "cnt", -1, MIN);
+  $("#metro").hidden = false;
+  let next = 0, shown = "";
+  const show = (label, kind, i) => { const k = label + kind + i; if (k !== shown){ shown = k; setBeat(label, kind, i, MIN); } };
+  const schedule = () => {
+    while (metro && next < evs.length && evs[next].t < ctx.currentTime + 0.2){ beep(evs[next].t, evs[next].kind, evs[next].accent); next++; }
+  };
+  const draw = () => {
+    if (!metro) return;
+    const now = ctx.currentTime;
+    if (now < t0){
+      const c = Math.ceil(t0 - now);
+      show(String(Math.min(COUNT, c)), "cnt", -1);
+      $("#m-time").textContent = "0:00";
+    } else if (now < t0 + MIN * 60){
+      const m = Math.floor((now - t0) / 60);
+      const reps = opts.reps[m % opts.reps.length];
+      show("Minute " + (m + 1) + " · " + reps + (reps > 1 ? " reps" : " rep"), m % 2 ? "lo" : "hi", m);
+      const left = Math.ceil(60 - (now - t0 - m * 60));
+      $("#m-time").textContent = Math.floor(left / 60) + ":" + pad(left % 60);
+    } else {
+      show("Terminé", "cnt", MIN - 1);
+      $("#m-time").textContent = "9:00";
+    }
+    metro.raf = requestAnimationFrame(draw);
+  };
+  schedule();
+  metro.timer = setInterval(schedule, 50);
   metro.raf = requestAnimationFrame(draw);
 }
 function setBeat(label, kind, i, n){

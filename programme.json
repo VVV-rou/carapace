@@ -456,7 +456,7 @@
       "titre": "Rowing",
       "blocs": [
         {
-          "repos": "3 min",
+          "repos": null,
           "exercices": [
             {
               "ex": "frontSquat",
@@ -553,7 +553,7 @@
       "titre": "Presse",
       "blocs": [
         {
-          "repos": "3 min",
+          "repos": null,
           "exercices": [
             {
               "ex": "sdt",

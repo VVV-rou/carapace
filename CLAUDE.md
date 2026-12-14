@@ -109,7 +109,12 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
   reprend la charge grisée, jamais les reps.
 - EMOM (`renderEmom`) : menu du format, stocké dans le journal (`format`) ; il
   vaut pour cette séance et les suivantes (`emomFormat`). Une ligne : charge
-  (grisé = dernière charge, sinon 70 % du max) et bouton « tenu ».
+  (grisé = dernière charge, sinon 70 % du max) et bouton ▶ qui lance le minuteur
+  EMOM 9 min (`startEmom`, même panneau que le métronome : décompte 3 s, bip à
+  chaque minute, 3 bips avant la suivante, minute + reps à faire, temps restant) ;
+  « EMOM tenu » coche la ligne. Pas de repos affiché sur ces blocs (`repos: null`).
+- Les cartes n'affichent pas les consignes de placement (`consigne`, gardées dans
+  programme.json) : choix de Val (déc. 2026), seulement tempo et rest-pause.
 
 **Onglet Volume** — séries effectives par muscle pour la semaine : prévues
 (trait), faites (barre), cible (bande). Une série compte quand elle est cochée ;
