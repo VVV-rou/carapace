@@ -370,119 +370,45 @@
   },
   "prescriptions": {
     "fsEntretien": {
+      "emom": true,
       "base": "frontSquat",
+      "pct": 70,
       "semaines": [
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 75
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 75
-        },
-        null,
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 4,
-          "pct": 80
-        },
-        {
-          "s": 3,
-          "r": 3,
-          "pct": 70,
-          "note": "Semaine allégée"
-        }
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
       ]
     },
     "sdtAlt": {
+      "emom": true,
       "base": "souleveDeTerre",
+      "pct": 70,
       "semaines": [
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 70,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null,
-        null,
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 72,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null,
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 75,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null,
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 75,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null,
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 78,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null,
-        {
-          "s": 3,
-          "r": 5,
-          "pct": 78,
-          "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
-        },
-        null
-      ]
+        true,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false
+      ],
+      "note": "Une semaine sur deux, en alternance avec les extensions lombaires"
     },
     "extLomb": {
       "series": [
@@ -545,7 +471,7 @@
             {
               "ex": "skullMarteau",
               "s": 3,
-              "r": "15-20",
+              "r": "6-10",
               "effort": "RIR 0-1",
               "restPause": 1
             },
@@ -558,7 +484,7 @@
             {
               "ex": "curlSupi",
               "s": 3,
-              "r": "15-20",
+              "r": "6-10",
               "effort": "RIR 0-1",
               "restPause": 2
             }
@@ -577,7 +503,7 @@
             {
               "ex": "rowing1Bras",
               "s": 4,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1"
             }
           ]
@@ -588,7 +514,7 @@
             {
               "ex": "kelso",
               "s": 5,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1"
             }
           ]
@@ -600,20 +526,20 @@
             {
               "ex": "elevLat",
               "s": 3,
-              "r": "12-20",
+              "r": "12-15",
               "effort": "RIR 0-1",
               "restPause": 1
             },
             {
               "ex": "elevFront",
               "s": 2,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1"
             },
             {
               "ex": "oiseau",
               "s": 3,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1",
               "restPause": 2
             }
@@ -651,14 +577,14 @@
             {
               "ex": "skullMarteau",
               "s": 3,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 0-1",
               "restPause": 1
             },
             {
-              "ex": "preacher",
+              "ex": "curlSupi",
               "s": 3,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 0-1",
               "restPause": 2
             }
@@ -689,13 +615,13 @@
             {
               "ex": "dips",
               "s": 3,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1"
             },
             {
               "ex": "kelso",
               "s": 5,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1"
             }
           ]
@@ -707,20 +633,20 @@
             {
               "ex": "elevLat",
               "s": 3,
-              "r": "12-20",
+              "r": "12-15",
               "effort": "RIR 0-1",
               "restPause": 1
             },
             {
               "ex": "elevFront",
               "s": 2,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1"
             },
             {
               "ex": "oiseau",
               "s": 3,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1",
               "restPause": 2
             }
@@ -740,14 +666,14 @@
             {
               "ex": "skullMarteau",
               "s": 3,
-              "r": "10-15",
+              "r": "6-10",
               "effort": "RIR 0-1",
               "restPause": 1
             },
             {
               "ex": "tirageDevant",
               "s": 3,
-              "r": "12-15",
+              "r": "8-12",
               "effort": "RIR 1"
             },
             {
@@ -766,13 +692,13 @@
             {
               "ex": "dips",
               "s": 3,
-              "r": "10-15",
+              "r": "6-10",
               "effort": "RIR 1"
             },
             {
               "ex": "tractions",
               "s": 4,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1-2"
             }
           ]
@@ -784,7 +710,7 @@
             {
               "ex": "kelso",
               "s": 5,
-              "r": "8-12",
+              "r": "6-10",
               "effort": "RIR 1"
             },
             {
@@ -800,20 +726,20 @@
             {
               "ex": "elevLat",
               "s": 3,
-              "r": "12-20",
+              "r": "12-15",
               "effort": "RIR 0-1",
               "restPause": 1
             },
             {
               "ex": "elevFront",
               "s": 2,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1"
             },
             {
               "ex": "oiseau",
               "s": 3,
-              "r": "12-20",
+              "r": "8-12",
               "effort": "RIR 0-1",
               "restPause": 2
             }
@@ -875,5 +801,26 @@
     "2": "Reprise : environ 70 % du volume. Vendredi 25 : séance C maintenue.",
     "3": "Semaine du 10 km : haut du corps uniquement, lundi 28 et mercredi 30 au matin. Pas de séance vendredi. Mini-séance du haut du corps le samedi 2 si l'envie est là.",
     "13": "Semaine allégée."
-  }
+  },
+  "emomFormats": [
+    {
+      "id": "235",
+      "nom": "Vagues (2-3-5) × 3",
+      "reps": "2-3-5",
+      "detail": "Minute 1 : 2 reps, minute 2 : 3 reps, minute 3 : 5 reps, trois fois"
+    },
+    {
+      "id": "123",
+      "nom": "Vagues (1-2-3) × 3",
+      "reps": "1-2-3",
+      "detail": "Minute 1 : 1 rep, minute 2 : 2 reps, minute 3 : 3 reps, trois fois"
+    },
+    {
+      "id": "1",
+      "nom": "Singles",
+      "reps": "1",
+      "detail": "1 rep au début de chaque minute pendant 9 minutes"
+    }
+  ],
+  "emomConsigne": "EMOM 9 min, une seule charge pour toute la séance. +1 kg d'une séance à l'autre tant que l'EMOM est tenu ; le jour où il ne l'est plus, passe au format suivant avec la charge du raté."
 }

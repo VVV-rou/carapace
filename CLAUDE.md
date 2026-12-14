@@ -61,6 +61,14 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
   effectives ; pecs et grand dorsal 12-15 ; jambes en entretien (front squat 1×,
   soulevé de terre une semaine sur deux en alternance avec extensions
   lombaires, curl ischio), non comptées dans le volume.
+- Fourchettes (14 déc. 2026, choix de Val) : identiques tous les jours pour un
+  même exercice. 6-10 : skull crushers, dips, tractions, rowing unilatéral,
+  Kelso, curls (supination en A et B, marteau en C) ; 8-12 : tirage devant,
+  presse-écarté, élévations frontales, oiseau ; 12-15 : élévations latérales.
+- Front squat (A) et soulevé de terre (B, une semaine sur deux) : prescription
+  `{ emom:true, base, pct:70, semaines:[bool…] }`, EMOM 9 min à une seule charge.
+  Formats dans `emomFormats` : (2-3-5)×3, (1-2-3)×3, singles. Val ajoute 1 kg par
+  séance et change de format quand l'EMOM n'est plus tenu.
 - `muscles` : id, nom, `cible` [min, max] de séries effectives par semaine.
 - `exercices[id]` : `nom`, `consigne`, `muscles` (coefficient 1 = principal,
   0,5 = secondaire), `tempo` (`"force"` ou objet ordonné `{descente, bas, montee, haut}`,
@@ -94,7 +102,14 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
   graves**, identique pour tous les exercices (il ne suit pas le tempo).
   Décompte de 3 temps, chrono, écran maintenu allumé ; « Série terminée » coche
   la série et remplit charge et reps prévues si elles sont vides.
-- « Dernière fois » : la dernière séance où l'exercice a été fait, avec sa note.
+- « Dernière fois » : la dernière séance où l'exercice a été fait (tous jours
+  confondus), avec sa note. Les cases kg et reps affichent en grisé les valeurs
+  de cette séance, série par série (`refSet` : séries normales et rest-pause
+  appariées séparément, série en trop = dernière valeur) ; valider une série
+  reprend la charge grisée, jamais les reps.
+- EMOM (`renderEmom`) : menu du format, stocké dans le journal (`format`) ; il
+  vaut pour cette séance et les suivantes (`emomFormat`). Une ligne : charge
+  (grisé = dernière charge, sinon 70 % du max) et bouton « tenu ».
 
 **Onglet Volume** — séries effectives par muscle pour la semaine : prévues
 (trait), faites (barre), cible (bande). Une série compte quand elle est cochée ;
@@ -115,6 +130,8 @@ vides sinon.
   sur les 14 jours finissant au dernier jour affiché (`tendancePoids`, au moins
   5 pesées étalées sur 7 jours), en vert dans l'objectif +0,25 à +0,4 kg/sem
   (`OBJ_POIDS`), en orange sinon ; la droite est tracée en vert sur le graphique.
+  Au-delà de +0,5 kg/sem (`ALERTE_POIDS`) : encadré d'alerte avec le nombre de
+  jours de suite.
   Remplace l'ancien écart avec la pesée d'il y a 7 jours (`poidsDelta7` reste
   dans le code mais n'est plus affiché).
 - Calories : pas de bilan chiffré (choix de Val, déc. 2026). Carte du jour :

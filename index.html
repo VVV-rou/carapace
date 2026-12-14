@@ -250,6 +250,9 @@ h3.subsec{font-size:15px;margin:18px 2px 0;color:var(--ink-2);font-weight:500}
 .delta7 b{color:var(--ink);font-weight:600}
 .delta7.warn b{color:var(--warn)}
 .delta7.ok b{color:var(--done)}
+.emom-fmt{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:13px;color:var(--ink-2)}
+.emom-sel{flex:1;font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;-webkit-appearance:none;appearance:none}
+.emom-reps{font-size:14px;color:var(--ink-2);white-space:nowrap}
 .delta7.hors b{color:var(--accent)}
 .alert{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(224,122,98,.14);border:1px solid rgba(224,122,98,.55);color:var(--ink);font-size:13px}
 .mrow{display:grid;grid-template-columns:1.6fr 1fr .8fr .8fr;gap:6px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
@@ -439,6 +442,11 @@ function charge(base, pct){
 function prescription(item, week){
   if (item.presc){
     const pr = P.prescriptions[item.presc];
+    if (pr.emom){
+      if (!pr.semaines[week - 1]) return null;
+      const c = charge(pr.base, pr.pct);
+      return { emom:true, s:1, r:"EMOM 9 min", pct:pr.pct, kg:c.kg, label:c.label, compte:false, note:pr.note, base:pr.base };
+    }
     if (pr.series){
       const s = pr.series[week - 1];
       if (!s) return null;
@@ -502,9 +510,43 @@ function lastTime(exId, week, sid){
     if (r >= here) continue;
     const x = e.ex[exId];
     if (!x || !x.sets.some(s => s.done)) continue;
-    if (!best || r > best.r) best = { r, week:Number(m[1]), sid:m[2], x };
+    if (!best || r > best.r) best = { r, week:Number(m[1]), sid:m[2], x, ex:exId };
   }
   return best;
+}
+
+/* charge et reps de la dernière fois pour la série i : même position parmi les séries normales,
+   ou parmi les séries en rest-pause ; s'il y a plus de séries qu'avant, on reprend la dernière */
+function refSet(lt, i, pr){
+  if (!lt) return null;
+  const S = P.seances.find(x => x.id === lt.sid);
+  const it = S ? S.blocs.flatMap(b => b.exercices).find(x => x.ex === lt.ex) : null;
+  const ppr = it ? prescription(it, lt.week) : null;
+  const n = ppr ? ppr.s : lt.x.sets.length, prp = ppr ? (ppr.rp || 0) : 0;
+  const ok = st => st && st.done && ((st.kg !== "" && st.kg != null) || st.reps);
+  const norm = lt.x.sets.slice(0, n - prp).filter(ok), rps = lt.x.sets.slice(n - prp, n).filter(ok);
+  const curRp = pr.rp || 0, isRp = i >= pr.s - curRp;
+  if (isRp){
+    const j = i - (pr.s - curRp);
+    return rps[j] || rps[rps.length - 1] || norm[norm.length - 1] || null;
+  }
+  return norm[i] || norm[norm.length - 1] || null;
+}
+/* format de l'EMOM : celui choisi pour cette séance, sinon le dernier choisi avant, sinon le premier */
+const RANK = (w, sid) => w * 10 + ["A", "B", "C"].indexOf(sid);
+function emomFormat(exId, week, sid){
+  const here = RANK(week, sid);
+  let best = null;
+  for (const [k, e] of Object.entries(journal.seances)){
+    const m = /^S(\d+)-([ABC])$/.exec(k);
+    if (!m) continue;
+    const r = RANK(Number(m[1]), m[2]);
+    const f = e.ex[exId] && e.ex[exId].format;
+    if (r > here || !f) continue;
+    if (!best || r > best.r) best = { r, f };
+  }
+  const F = P.emomFormats || [];
+  return F.find(x => best && x.id === best.f) || F[0];
 }
 
 /* ---------- en-tête ---------- */
@@ -602,6 +644,7 @@ function renderExercise(item, w, sid){
   const pr = prescription(item, w);
   const box = el("div", { class:"ex" }, el("h3", {}, def.nom));
   if (!pr){ box.append(el("p", { class:"empty-ex" }, "Pas de série cette semaine.")); return box; }
+  if (pr.emom) return renderEmom(box, item, def, pr, w, sid);
   const pills = el("div", { class:"presc" });
   pills.append(el("span", { class:"pill main num" }, pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "")));
   if (pr.label) pills.append(el("span", { class:"pill load num" }, pr.label));
@@ -635,16 +678,77 @@ function renderExercise(item, w, sid){
   return box;
 }
 
+/* front squat et soulevé de terre : EMOM 9 min, une seule charge.
+   Grisé : la charge de la dernière fois (sinon 70 % du max). Le format choisi vaut pour cette séance et les suivantes. */
+function renderEmom(box, item, def, pr, w, sid){
+  const F = emomFormat(item.ex, w, sid);
+  const pills = el("div", { class:"presc" },
+    el("span", { class:"pill main num" }, "EMOM 9 min"),
+    el("span", { class:"pill" }, "Une charge pour toute la séance"));
+  box.append(pills);
+  box.append(tempoLine(item.ex));
+  if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
+  const sel = el("select", { class:"emom-sel", "aria-label":"Format de l'EMOM", onchange: ev => {
+    exLog(w, sid, item.ex, true).format = ev.target.value; save(); render();
+  } }, ...(P.emomFormats || []).map(f => el("option", { value:f.id }, f.nom)));
+  sel.value = F.id;
+  box.append(el("div", { class:"emom-fmt" }, el("label", {}, "Format"), sel));
+  box.append(el("p", { class:"cue" }, F.detail));
+  if (P.emomConsigne) box.append(el("p", { class:"cue" }, P.emomConsigne));
+  const lt = lastTime(item.ex, w, sid);
+  const prev = lt ? lt.x.sets.find(st => st.done) : null;
+  if (lt && prev) box.append(el("p", { class:"last" }, "Dernière fois (S" + lt.week + " " + lt.sid + ") : ",
+    el("b", { class:"num" }, (prev.kg !== "" && prev.kg != null ? fr(prev.kg) + " kg" : "–") + " · " + (prev.reps || "") + (prev.tenu === false ? " · raté" : ""))));
+  const kgPh = prev && prev.kg !== "" && prev.kg != null ? String(prev.kg) : String(pr.kg);
+  const log = exLog(w, sid, item.ex, false);
+  const s = log && log.sets[0] ? log.sets[0] : { kg:"", reps:"", done:false };
+  const row = el("div", { class:"set emom" + (s.done ? " done" : "") });
+  const kg = el("input", { type:"text", inputmode:"decimal", placeholder:fr(kgPh), "aria-label":"Charge de l'EMOM",
+    oninput: ev => { setAt(w, sid, item.ex, 0).kg = ev.target.value.replace(",", "."); save(); } });
+  kg.value = s.kg != null && s.kg !== "" ? fr(s.kg) : "";
+  const go = el("button", { class:"go" });
+  const paint = () => {
+    const done = row.classList.contains("done");
+    go.innerHTML = done ? ICON_CHECK : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>';
+    go.setAttribute("aria-label", done ? "EMOM tenu — toucher pour annuler" : "Marquer l'EMOM comme tenu");
+  };
+  go.addEventListener("click", () => {
+    const cur = setAt(w, sid, item.ex, 0);
+    const done = !row.classList.contains("done");
+    cur.done = done;
+    if (done){
+      if (cur.kg === "" || cur.kg == null){ cur.kg = kgPh; kg.value = fr(kgPh); }
+      cur.reps = "(" + F.reps + ") × 3";
+    }
+    row.classList.toggle("done", done);
+    paint(); save(); renderHeader();
+  });
+  paint();
+  row.append(el("span", { class:"n num" }, "9′"),
+    el("div", { class:"field" }, kg, el("span", { class:"u" }, "kg")),
+    el("span", { class:"emom-reps num" }, "(" + F.reps + ") × 3"),
+    go);
+  box.append(el("div", { class:"sets" }, row));
+  const ta = el("textarea", { placeholder:"Note : tenu, raté à quelle minute…", rows:"1",
+    oninput: ev => { exLog(w, sid, item.ex, true).note = ev.target.value; save(); } });
+  ta.value = log ? log.note || "" : "";
+  box.append(ta);
+  return box;
+}
+
 function renderSet(exId, nom, w, sid, i, pr, repsFixed){
   const log = exLog(w, sid, exId, false);
   const s = log && log.sets[i] ? log.sets[i] : { kg:"", reps:"", done:false };
-  const kgPh = pr.kg != null ? String(pr.kg) : "";
+  const ref = refSet(lastTime(exId, w, sid), i, pr);
+  const kgPh = pr.kg != null ? String(pr.kg) : ref && ref.kg !== "" && ref.kg != null ? String(ref.kg) : "";
   const row = el("div", { class:"set" + (s.done ? " done" : "") });
   const kg = el("input", { type:"text", inputmode:"decimal", placeholder:kgPh, "aria-label":"Charge série " + (i + 1),
     oninput: ev => { setAt(w, sid, exId, i).kg = ev.target.value.replace(",", "."); save(); } });
+  kg.placeholder = kgPh ? fr(kgPh) : "";
   kg.value = s.kg != null && s.kg !== "" ? fr(s.kg) : "";
   const isRp = i >= pr.s - (pr.rp || 0);
-  const reps = el("input", { type:"text", inputmode: isRp ? "text" : "numeric", placeholder: isRp ? "12+5" : (repsFixed || pr.r), "aria-label": isRp ? "Répétitions du rest-pause, les deux séries" : "Répétitions série " + (i + 1),
+  const repsPh = ref && ref.reps ? String(ref.reps) : isRp ? "12+5" : (repsFixed || pr.r);
+  const reps = el("input", { type:"text", inputmode: isRp ? "text" : "numeric", placeholder: repsPh, "aria-label": isRp ? "Répétitions du rest-pause, les deux séries" : "Répétitions série " + (i + 1),
     oninput: ev => { setAt(w, sid, exId, i).reps = ev.target.value; save(); } });
   reps.value = s.reps || "";
   const markDone = done => {
@@ -972,7 +1076,7 @@ function weightChart(rr){
   // tendance : pente de la droite de régression sur les 14 jours qui finissent ce jour-là
   const tr = tendancePoids(days[6]);
   if (tr){
-    const cls = tr.semaine < OBJ_POIDS[0] || tr.semaine > OBJ_POIDS[1] ? "hors" : "ok";
+    const cls = tr.semaine > ALERTE_POIDS ? "warn" : tr.semaine < OBJ_POIDS[0] || tr.semaine > OBJ_POIDS[1] ? "hors" : "ok";
     box.append(el("p", { class:"delta7 " + cls },
       "Tendance ", el("b", { class:"num" }, kgSem(tr.semaine)),
       " sur 14 jours (" + tr.n + " pesées)"));
@@ -980,6 +1084,11 @@ function weightChart(rr){
       tr.semaine < OBJ_POIDS[0] ? "En dessous de l'objectif (+0,25 à +0,4 kg/sem)"
         : tr.semaine > OBJ_POIDS[1] ? "Au-dessus de l'objectif (+0,25 à +0,4 kg/sem)"
         : "Dans l'objectif (+0,25 à +0,4 kg/sem)"));
+    if (tr.semaine > ALERTE_POIDS){
+      let nj = 0, d = days[6];
+      while (nj < 90){ const t = tendancePoids(d); if (!t || t.semaine <= ALERTE_POIDS) break; nj++; d = addDays(d, -1); }
+      box.append(el("p", { class:"alert" }, "Tu prends plus de 0,5 kg par semaine" + (nj > 1 ? " depuis " + nj + " jours" : "") + " : réduis un peu tes apports."));
+    }
   } else {
     box.append(el("p", { class:"delta7" }, "Tendance : il faut au moins " + TR_MIN + " pesées sur 14 jours"));
   }
@@ -1073,6 +1182,7 @@ function mensuDue(){
    (au moins TR_MIN pesées étalées sur 7 jours ou plus). pente en kg/jour, fin = valeur de la droite ce jour-là */
 const OBJ_POIDS = [0.25, 0.4];
 const TR_MIN = 5;
+const ALERTE_POIDS = 0.5;
 function tendancePoids(fin){
   const pts = [];
   for (let d = -13; d <= 0; d++){
