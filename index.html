@@ -607,6 +607,14 @@ function renderPicker(){
 /* tempo affiché sur la carte, dans l'ordre du mouvement à partir de la mise en place
    (ex. 3-0-X-0 : descente 3 s, 0 en bas, montée explosive, 0 en haut).
    Le métronome, lui, reste fixe à 60 BPM. */
+/* tempo en code court, ex. X-0-2-0 (l'ordre du fichier = l'ordre du mouvement) */
+function tempoCode(exId){
+  const t = P.exercices[exId].tempo;
+  if (!t) return "";
+  if (t === "force") return "Force";
+  const v = x => x === "explosive" ? "X" : fr(x);
+  return Object.keys(t).map(k => v(t[k])).join("-");
+}
 function tempoLine(exId){
   const t = P.exercices[exId].tempo;
   const box = el("div", { class:"tempo", "aria-label":"Tempo" });
@@ -654,10 +662,10 @@ function renderExercise(item, w, sid){
   pills.append(el("span", { class:"pill main num" }, pr.s + " × " + pr.r + (pr.pct ? " à " + pr.pct + " %" : "")));
   if (pr.label) pills.append(el("span", { class:"pill load num" }, pr.label));
   if (pr.effort) pills.append(el("span", { class:"pill" }, pr.effort));
-  if (pr.rp) pills.append(el("span", { class:"pill main" }, pr.rp > 1 ? pr.rp + " dernières en rest-pause" : "dernière en rest-pause"));
+  const tc = tempoCode(item.ex);
+  if (tc) pills.append(el("span", { class:"pill main num", "aria-label":"Tempo " + tc }, tc));
   if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
   box.append(pills);
-  box.append(tempoLine(item.ex));
   lastNote(box, item.ex, w, sid);
 
   const log = exLog(w, sid, item.ex, false);
@@ -676,7 +684,7 @@ function renderExercise(item, w, sid){
 /* note laissée sur l'exercice la dernière fois qu'il a été fait (rien si pas de note) */
 function lastNote(box, exId, w, sid){
   const lt = lastTime(exId, w, sid);
-  if (lt && lt.x.note && lt.x.note.trim()) box.append(el("p", { class:"lastnote" }, el("span", {}, "Dernière fois (S" + lt.week + " " + lt.sid + ")"), lt.x.note));
+  if (lt && lt.x.note && lt.x.note.trim()) box.append(el("p", { class:"lastnote" }, el("span", {}, "Note précédente"), lt.x.note));
 }
 /* front squat et soulevé de terre : EMOM 9 min, une seule charge.
    Grisé : la charge de la dernière fois (sinon 70 % du max). Le format choisi vaut pour cette séance et les suivantes. */

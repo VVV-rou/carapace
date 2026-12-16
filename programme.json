@@ -453,7 +453,7 @@
     {
       "id": "A",
       "jour": "Lundi",
-      "titre": "Rowing",
+      "titre": "Front squat",
       "blocs": [
         {
           "repos": null,
@@ -550,7 +550,7 @@
     {
       "id": "B",
       "jour": "Mercredi",
-      "titre": "Presse",
+      "titre": "Deadlift",
       "blocs": [
         {
           "repos": null,
@@ -657,7 +657,7 @@
     {
       "id": "C",
       "jour": "Vendredi",
-      "titre": "Tractions",
+      "titre": "Muscu",
       "blocs": [
         {
           "repos": "2 min",

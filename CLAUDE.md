@@ -101,24 +101,24 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
 - Chaque série a une **case à cocher** pour la valider (plus de métronome, retiré
   à la demande de Val en déc. 2026) ; cocher remplit charge et reps grisées si
   elles sont vides.
-- Pas de consigne ni d'explication sous les exercices. À la place : la **note
-  laissée sur l'exercice la dernière fois qu'il a été fait** (rien si pas de
-  note). Les charges et reps de la dernière fois sont en grisé dans les cases.
-- EMOM (front squat, soulevé de terre) : bouton ▶, minuteur 9 min avec bips.
-  `navigator.audioSession.type = "ambient"` pour que les bips se mélangent à la
-  musique (Spotify) au lieu de la couper ; ils se taisent en mode silencieux.
-  confondus), avec sa note. Les cases kg et reps affichent en grisé les valeurs
-  de cette séance, série par série (`refSet` : séries normales et rest-pause
-  appariées séparément, série en trop = dernière valeur) ; valider une série
-  reprend la charge grisée, jamais les reps.
+- Pas de consigne ni d'explication sous les exercices. Bulles : format
+  (« 2 × 6-10 »), RIR, et tempo en code court dans une bulle orange (« X-0-2-0 »,
+  sans le mot « tempo »). Pas de bulle rest-pause : la ligne de la série porte
+  « RP » à la place de son numéro.
+- Encadré « Note précédente » : la note laissée sur l'exercice la dernière fois
+  qu'il a été fait (rien si pas de note). Les charges et reps de cette séance
+  sont en grisé dans les cases, série par série (`refSet`) ; valider une série
+  reprend la charge grisée.
+- Titres des séances (choix de Val) : A Front squat, B Deadlift, C Muscu.
+- EMOM : `navigator.audioSession.type = "ambient"` pour que les bips se
+  mélangent à la musique (Spotify) au lieu de la couper ; ils se taisent en
+  mode silencieux.
 - EMOM (`renderEmom`) : menu du format, stocké dans le journal (`format`) ; il
   vaut pour cette séance et les suivantes (`emomFormat`). Une ligne : charge
   (grisé = dernière charge, sinon 70 % du max) et bouton ▶ qui lance le minuteur
   EMOM 9 min (`startEmom`, même panneau que le métronome : décompte 3 s, bip à
   chaque minute, 3 bips avant la suivante, minute + reps à faire, temps restant) ;
   « EMOM tenu » coche la ligne. Pas de repos affiché sur ces blocs (`repos: null`).
-- Les cartes n'affichent pas les consignes de placement (`consigne`, gardées dans
-  programme.json) : choix de Val (déc. 2026), seulement tempo et rest-pause.
 
 **Onglet Volume** — séries effectives par muscle pour la semaine : prévues
 (trait), faites (barre), cible (bande). Une série compte quand elle est cochée ;
@@ -151,7 +151,7 @@ vides sinon.
   Le maintien (Mifflin × multiplicateur) reste calculé mais n'est plus affiché.
 - Pas : graphique par semaine.
 
-**Onglet Réglages** — maxis, début du cycle, volume du métronome, base de
+**Onglet Réglages** — maxis, début du cycle, volume des bips de l'EMOM, base de
 sommeil, taille, date de naissance, multiplicateur, kcal par repas,
 export / import.
 
