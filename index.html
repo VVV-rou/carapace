@@ -122,6 +122,9 @@ header.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 
 .go{width:48px;height:44px;border-radius:10px;border:1px solid rgba(233,150,90,.45);background:rgba(233,150,90,.1);display:grid;place-items:center;color:var(--accent)}
 .go svg{width:18px;height:18px}
 .set.done .go{background:var(--done);border-color:var(--done);color:#0b1a12}
+.go.chk{border-color:var(--line-2);background:transparent}
+.lastnote{font-size:13.5px;color:var(--ink);margin-top:8px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.lastnote span{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:2px}
 .set.done input{border-color:rgba(140,196,162,.45)}
 textarea{width:100%;min-height:44px;resize:vertical;border-radius:10px;background:var(--bg);border:1px solid var(--line-2);padding:10px 11px;font-size:16px;line-height:1.4;margin-top:10px;display:block}
 textarea::placeholder{color:var(--ink-3)}
@@ -655,15 +658,7 @@ function renderExercise(item, w, sid){
   if (Object.keys(def.muscles).length && !pr.compte) pills.append(el("span", { class:"pill nocount" }, "ne compte pas en volume"));
   box.append(pills);
   box.append(tempoLine(item.ex));
-  if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
-  if (pr.rp) box.append(el("p", { class:"cue" }, P.restPause || "Rest-pause : série à l'échec, 15 à 30 s de pause, 2e série avec la même charge. Compte pour 2 séries."));
-
-  const lt = lastTime(item.ex, w, sid);
-  if (lt){
-    const done = lt.x.sets.filter(s => s.done).map(s => (s.kg !== "" && s.kg != null ? fr(s.kg) : "–") + "×" + (s.reps || "–")).join(" · ");
-    box.append(el("p", { class:"last" }, "Dernière fois (S" + lt.week + " " + lt.sid + ") : ", el("b", { class:"num" }, done)));
-    if (lt.x.note) box.append(el("p", { class:"last" }, "Note : ", el("b", {}, lt.x.note)));
-  }
+  lastNote(box, item.ex, w, sid);
 
   const log = exLog(w, sid, item.ex, false);
   const sets = el("div", { class:"sets" });
@@ -678,12 +673,16 @@ function renderExercise(item, w, sid){
   return box;
 }
 
+/* note laissée sur l'exercice la dernière fois qu'il a été fait (rien si pas de note) */
+function lastNote(box, exId, w, sid){
+  const lt = lastTime(exId, w, sid);
+  if (lt && lt.x.note && lt.x.note.trim()) box.append(el("p", { class:"lastnote" }, el("span", {}, "Dernière fois (S" + lt.week + " " + lt.sid + ")"), lt.x.note));
+}
 /* front squat et soulevé de terre : EMOM 9 min, une seule charge.
    Grisé : la charge de la dernière fois (sinon 70 % du max). Le format choisi vaut pour cette séance et les suivantes. */
 function renderEmom(box, item, def, pr, w, sid){
   const F = emomFormat(item.ex, w, sid);
   box.append(el("div", { class:"presc" }, el("span", { class:"pill main num" }, "EMOM 9 min")));
-  if (pr.note) box.append(el("p", { class:"wknote" }, pr.note));
   const sel = el("select", { class:"emom-sel", "aria-label":"Format de l'EMOM", onchange: ev => {
     exLog(w, sid, item.ex, true).format = ev.target.value; save(); render();
   } }, ...(P.emomFormats || []).map(f => el("option", { value:f.id }, f.nom)));
@@ -691,8 +690,7 @@ function renderEmom(box, item, def, pr, w, sid){
   box.append(el("div", { class:"emom-fmt" }, el("label", {}, "Format"), sel));
   const lt = lastTime(item.ex, w, sid);
   const prev = lt ? lt.x.sets.find(st => st.done) : null;
-  if (lt && prev) box.append(el("p", { class:"last" }, "Dernière fois (S" + lt.week + " " + lt.sid + ") : ",
-    el("b", { class:"num" }, (prev.kg !== "" && prev.kg != null ? fr(prev.kg) + " kg" : "–") + " · " + (prev.reps || "") + (prev.tenu === false ? " · raté" : ""))));
+  lastNote(box, item.ex, w, sid);
   const kgPh = prev && prev.kg !== "" && prev.kg != null ? String(prev.kg) : String(pr.kg);
   const log = exLog(w, sid, item.ex, false);
   const s = log && log.sets[0] ? log.sets[0] : { kg:"", reps:"", done:false };
@@ -759,19 +757,14 @@ function renderSet(exId, nom, w, sid, i, pr, repsFixed){
     paintGo();
     save(); renderHeader();
   };
-  const go = el("button", { class:"go" });
+  const go = el("button", { class:"go chk", role:"checkbox" });
   const paintGo = () => {
     const done = row.classList.contains("done");
-    go.innerHTML = done ? ICON_CHECK : ICON_PLAY;
-    go.setAttribute("aria-label", done ? "Série " + (i + 1) + " faite — toucher pour annuler" : "Démarrer la série " + (i + 1));
+    go.innerHTML = done ? ICON_CHECK : "";
+    go.setAttribute("aria-checked", String(done));
+    go.setAttribute("aria-label", "Série " + (i + 1) + (done ? " validée — toucher pour annuler" : " — toucher pour valider"));
   };
-  go.addEventListener("click", () => {
-    if (row.classList.contains("done")){ markDone(false); return; }
-    startMetro({
-      title: nom + " · série " + (i + 1),
-      onFinish: () => markDone(true)
-    });
-  });
+  go.addEventListener("click", () => markDone(!row.classList.contains("done")));
   paintGo();
   row.append(
     el("span", { class:"n num", title: i >= pr.s - (pr.rp || 0) ? "Rest-pause : note le total des 2 séries, ex. 12+5" : null }, i >= pr.s - (pr.rp || 0) ? "RP" : String(i + 1)),
@@ -788,7 +781,7 @@ const SOUNDS = { hi:880, lo:392, cnt:660 };
 let audio = null, metro = null, wakeLock = null;
 function metroVol(){ return reglages.metroVol != null ? reglages.metroVol : 0.8; }
 function ensureAudio(){
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch(e){}
   if (!audio){
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -1527,12 +1520,12 @@ function renderReglages(){
     onchange: ev => { if (ev.target.value){ reglages.baseLit = ev.target.value; store.set(K_REGLAGES, reglages); toast("Base de sommeil changée"); } } });
   base.value = reglages.baseLit || (P.recup && P.recup.baseLit) || "08:30";
 
-  const vol = el("input", { type:"range", min:"0.1", max:"1", step:"0.05", "aria-label":"Volume du métronome",
+  const vol = el("input", { type:"range", min:"0.1", max:"1", step:"0.05", "aria-label":"Volume des bips de l'EMOM",
     oninput: ev => { reglages.metroVol = Number(ev.target.value); store.set(K_REGLAGES, reglages); } });
   vol.value = metroVol();
   const test = el("button", { class:"mini-seg", style:"padding:8px 12px;font-size:13px;color:var(--accent)", onclick: () => {
     const ctx = ensureAudio(); if (!ctx) return;
-    const t = ctx.currentTime + 0.05; ["hi", "hi", "lo", "lo"].forEach((k, i) => beep(t + i, k, i % 2 === 0));
+    const t = ctx.currentTime + 0.05; ["cnt", "cnt", "cnt", "hi"].forEach((k, i) => beep(t + i, k, i === 3));
   } }, "Tester les sons");
 
   const file = el("input", { type:"file", accept:"application/json,.json", hidden:true, onchange: importFile });
@@ -1549,11 +1542,11 @@ function renderReglages(){
     el("h2", { class:"sec" }, "Cycle"),
     el("section", { class:"card" },
       el("div", { class:"row" }, el("div", {}, el("label", {}, "Début (lundi de la S1)"), el("div", { class:"sub" }, "L'appli s'ouvre sur la semaine et la séance du jour")), date)),
-    el("h2", { class:"sec" }, "Métronome · 60 BPM"),
+    el("h2", { class:"sec" }, "Bips de l'EMOM"),
     el("section", { class:"card" },
       el("div", { class:"row" }, el("label", {}, "Volume"), vol),
-      el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "2 temps aigus, puis 2 temps graves, en boucle")), test)),
-    el("p", { class:"help" }, "Sur iPhone, monte le volume média. Le métronome garde l'écran allumé pendant la série."),
+      el("div", { class:"row" }, el("div", {}, el("label", {}, "Sons"), el("div", { class:"sub" }, "3 bips courts, puis le bip de la nouvelle minute")), test)),
+    el("p", { class:"help" }, "Les bips se mélangent à ta musique (Spotify continue). Ils suivent le volume du téléphone et se taisent si l'iPhone est en mode silencieux. L'EMOM garde l'écran allumé."),
     el("h2", { class:"sec" }, "Repas et maintien"),
     nutriCard(),
     el("p", { class:"help" }, "Le maintien (métabolisme de base × multiplicateur) n'est qu'une estimation de référence : c'est la tendance de ton poids qui tranche. Les kcal par repas servent au total affiché quand la journée est validée."),

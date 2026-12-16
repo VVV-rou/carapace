@@ -98,11 +98,15 @@ Réglages → Exporter / Importer : un JSON `{ app:"valprog", journal, reglages,
   sinon la valeur des réglages.
 - Le nombre de séries vient uniquement du programme (pas de bouton « + série »).
   La dernière ligne d'un exercice en rest-pause est notée « RP » (reps du type `12+5`).
-- Bouton ▶ par série : métronome fixe **60 BPM, 2 temps aigus puis 2 temps
-  graves**, identique pour tous les exercices (il ne suit pas le tempo).
-  Décompte de 3 temps, chrono, écran maintenu allumé ; « Série terminée » coche
-  la série et remplit charge et reps prévues si elles sont vides.
-- « Dernière fois » : la dernière séance où l'exercice a été fait (tous jours
+- Chaque série a une **case à cocher** pour la valider (plus de métronome, retiré
+  à la demande de Val en déc. 2026) ; cocher remplit charge et reps grisées si
+  elles sont vides.
+- Pas de consigne ni d'explication sous les exercices. À la place : la **note
+  laissée sur l'exercice la dernière fois qu'il a été fait** (rien si pas de
+  note). Les charges et reps de la dernière fois sont en grisé dans les cases.
+- EMOM (front squat, soulevé de terre) : bouton ▶, minuteur 9 min avec bips.
+  `navigator.audioSession.type = "ambient"` pour que les bips se mélangent à la
+  musique (Spotify) au lieu de la couper ; ils se taisent en mode silencieux.
   confondus), avec sa note. Les cases kg et reps affichent en grisé les valeurs
   de cette séance, série par série (`refSet` : séries normales et rest-pause
   appariées séparément, série en trop = dernière valeur) ; valider une série
