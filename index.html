@@ -1627,6 +1627,34 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("cl
   render(); window.scrollTo(0, 0);
 }));
 
+/* iOS (appli sur l'écran d'accueil) : quitter l'appli avec le clavier ouvert peut laisser la page
+   décalée au retour (saut en bas de page en tapant, barre du bas figée au milieu de l'écran).
+   On ferme le clavier en quittant, et on force Safari à recalculer la mise en page au retour
+   et à chaque fermeture du clavier. */
+function recaler(){
+  requestAnimationFrame(() => {
+    window.scrollTo(window.scrollX, window.scrollY);
+    const nav = document.querySelector("nav.tabs");
+    if (nav){ nav.style.transform = "translateZ(0)"; requestAnimationFrame(() => { nav.style.transform = ""; }); }
+  });
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden"){
+    const a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) a.blur();
+  } else recaler();
+});
+window.addEventListener("pageshow", recaler);
+document.addEventListener("focusout", () => setTimeout(recaler, 50));
+if (window.visualViewport){
+  let vvh = window.visualViewport.height;
+  window.visualViewport.addEventListener("resize", () => {
+    const h = window.visualViewport.height;
+    if (h > vvh + 100) recaler();   // le clavier vient de se fermer
+    vvh = h;
+  });
+}
+
 /* rouvrir l'appli un autre jour la recale sur la semaine et la séance du jour */
 let lastOpenDay = isoDate(new Date());
 document.addEventListener("visibilitychange", () => {

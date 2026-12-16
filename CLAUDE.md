@@ -155,6 +155,15 @@ vides sinon.
 sommeil, taille, date de naissance, multiplicateur, kcal par repas,
 export / import.
 
+## Bug iOS connu (déc. 2026)
+
+Après un passage dans d'autres applis avec le clavier ouvert, taper dans une
+case renvoyait en bas de page et la barre du bas restait figée au milieu
+(résolu en relançant l'appli). Parade dans `recaler()` : fermeture du clavier
+quand l'appli passe en arrière-plan, recalcul de la mise en page au retour, à
+chaque sortie de champ et à la fermeture du clavier (`visualViewport`). Non
+reproductible hors iPhone : demander à Val si ça revient.
+
 ## Publier une modification
 
 1. Modifier `index.html` ou `programme.json`, vérifier la syntaxe du JS
